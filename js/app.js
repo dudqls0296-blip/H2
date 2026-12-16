@@ -8,16 +8,32 @@ class MagazineApp {
         this.currentFilter = "all";
         this.searchQuery = "";
         this.wishes = [];
-        this.snowEnabled = true;
+        this.snowEnabled = false;
         this.currentArticleId = null;
 
         this.init();
     }
 
     init() {
+        // 움직임 줄이기 설정을 켠 사용자에게는 눈을 기본으로 끈다
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            this.snowEnabled = false;
+            const canvas = document.getElementById("snow-canvas");
+            const btn = document.getElementById("snow-toggle-btn");
+            if (canvas) canvas.style.opacity = "0";
+            if (btn) { btn.textContent = "눈 켜기"; btn.setAttribute("aria-pressed", "false"); }
+        }
+        // 첫 화면 로딩 막: 글꼴이 준비되면 걷는다 (최대 1.4초)
+        const loader = document.getElementById("loader");
+        if (loader) {
+            const done = () => loader.classList.add("is-done");
+            const fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+            Promise.race([fonts.then(() => new Promise(r => setTimeout(r, 650))), new Promise(r => setTimeout(r, 1400))]).then(done);
+        }
         this.loadWishes();
         this.initSnowCanvas();
         this.bindEvents();
+        this.bindChrome();
         this.refreshMagazine();
         this.renderWishBoard();
     }
@@ -43,20 +59,18 @@ class MagazineApp {
 
     bindEvents() {
         // 카테고리 필터 클릭
-        const filterBtns = document.querySelectorAll(".filter-btn");
-        filterBtns.forEach(btn => {
-            btn.addEventListener("click", () => {
-                filterBtns.forEach(b => {
-                    b.classList.remove("bg-blue-900", "text-white", "shadow");
-                    b.classList.add("bg-white", "text-stone-700", "border-stone-200");
-                });
-                btn.classList.remove("bg-white", "text-stone-700", "border-stone-200");
-                btn.classList.add("bg-blue-900", "text-white", "shadow");
-
+        // 카테고리 탭은 기사에 쓰인 카테고리로 만든다 (renderCategoryTabs)
+        const tabs = document.getElementById("category-tabs");
+        if (tabs) {
+            tabs.addEventListener("click", (e) => {
+                const btn = e.target.closest(".filter-btn");
+                if (!btn) return;
+                tabs.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("is-active"));
+                btn.classList.add("is-active");
                 this.currentFilter = btn.getAttribute("data-category");
                 this.renderArticles();
             });
-        });
+        }
 
         // 실시간 검색
         const searchInput = document.getElementById("search-input");
@@ -74,9 +88,8 @@ class MagazineApp {
                 this.snowEnabled = !this.snowEnabled;
                 const canvas = document.getElementById("snow-canvas");
                 if (canvas) canvas.style.opacity = this.snowEnabled ? "1" : "0";
-                snowToggleBtn.innerHTML = this.snowEnabled ? "❄️ 눈 내림: ON" : "❄️ 눈 내림: OFF";
-                snowToggleBtn.classList.toggle("bg-blue-100", this.snowEnabled);
-                snowToggleBtn.classList.toggle("text-blue-900", this.snowEnabled);
+                snowToggleBtn.textContent = this.snowEnabled ? "눈 끄기" : "눈 켜기";
+                snowToggleBtn.setAttribute("aria-pressed", String(this.snowEnabled));
             });
         }
 
@@ -123,8 +136,9 @@ class MagazineApp {
         const shareBtn = document.getElementById("reader-share-btn");
         if (shareBtn) {
             shareBtn.addEventListener("click", () => {
-                navigator.clipboard.writeText(window.location.href);
-                alert("기사 웹 주소가 클립보드에 복사되었습니다!");
+                navigator.clipboard.writeText(window.location.href)
+                    .then(() => showToast("주소를 복사했습니다."))
+                    .catch(() => showToast("주소를 복사하지 못했습니다. 주소창에서 직접 복사해 주세요."));
             });
         }
 
@@ -159,84 +173,147 @@ class MagazineApp {
         }
     }
 
+    bindChrome() {
+        const header = document.getElementById("site-header");
+        const fab = document.getElementById("fab-editor-btn");
+        const onScroll = () => {
+            const past = window.scrollY > 120;
+            if (header) header.classList.toggle("is-solid", past);
+            if (fab) fab.classList.toggle("is-visible", past);
+        };
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        let fitTimer = null;
+        window.addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => this.fitMastheads(), 120); });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => this.fitMastheads());
+
+        // 모바일 메뉴
+        const menuBtn = document.getElementById("menu-btn");
+        const nav = document.getElementById("header-nav");
+        if (menuBtn && nav && header) {
+            const setMenu = (open) => {
+                header.classList.toggle("menu-open", open);
+                menuBtn.setAttribute("aria-expanded", String(open));
+                menuBtn.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
+            };
+            menuBtn.addEventListener("click", () => setMenu(!header.classList.contains("menu-open")));
+            nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+        }
+
+        // 리더 읽기 진행 막대
+        const box = document.getElementById("reader-scroll-box");
+        const bar = document.getElementById("reader-progress-bar");
+        if (box && bar) {
+            box.addEventListener("scroll", () => {
+                const max = box.scrollHeight - box.clientHeight;
+                bar.style.width = max > 0 ? `${(box.scrollTop / max) * 100}%` : "0%";
+            }, { passive: true });
+        }
+
+        // Esc로 열린 창 닫기
+        document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") return;
+            if (!document.getElementById("reader-modal").classList.contains("hidden")) this.closeReader();
+            else if (!document.getElementById("wish-edit-modal").classList.contains("hidden")) this.closeEditWishModal();
+            else if (!document.getElementById("editor-modal").classList.contains("hidden") && window.magazineEditor) window.magazineEditor.closeEditor();
+        });
+    }
+
+    // 제호가 어떤 서체로 렌더되든 화면 폭에 꼭 맞게 크기를 맞춘다
+    fitMastheads() {
+        document.querySelectorAll(".cover-masthead, .footer-mark").forEach(el => {
+            el.style.fontSize = "";
+            const avail = el.clientWidth;
+            const base = parseFloat(getComputedStyle(el).fontSize);
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const textW = range.getBoundingClientRect().width;
+            if (textW > 0 && avail > 0) el.style.fontSize = `${Math.min(base * (avail / textW) * 0.99, 260)}px`;
+        });
+    }
+
+    renderCategoryTabs(articles) {
+        const tabs = document.getElementById("category-tabs");
+        if (!tabs) return;
+        const order = ["학교 소식", "축제·행사", "학과 소식", "봉사·나눔", "인덕 피플", "포토 에세이", "언론부 후기"];
+        const used = [...new Set(articles.map(a => a.category))].sort((x, y) => {
+            const ix = order.indexOf(x), iy = order.indexOf(y);
+            return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy);
+        });
+        if (this.currentFilter !== "all" && !used.includes(this.currentFilter)) this.currentFilter = "all";
+        tabs.innerHTML = [["all", "전체"], ...used.map(c => [c, c])].map(([v, label]) =>
+            `<button type="button" class="filter-btn${this.currentFilter === v ? " is-active" : ""}" data-category="${v}">${label}</button>`).join("");
+    }
+
     refreshMagazine() {
         const articles = window.magazineEditor ? window.magazineEditor.articles : DEFAULT_ARTICLES;
+        this.renderCategoryTabs(articles);
         this.renderHeroCover(articles);
         this.renderArticles();
+        if (window.bookBuilder) window.bookBuilder.invalidate();
     }
 
     // 커버 스토리 (Hero 섹션) 렌더링
     renderHeroCover(articles) {
         const heroContainer = document.getElementById("hero-cover-content");
         if (!heroContainer) return;
-
-        // 커버로 지정된 기사 찾기 (없으면 첫 번째 기사)
-        const coverArticle = articles.find(a => a.isCover) || articles[0];
-        if (!coverArticle) return;
+        const key = d => { const m = String(d || "").match(/(\d{4})(?:\D+(\d{1,2}))?(?:\D+(\d{1,2}))?/); return m ? +m[1] * 1e4 + +(m[2] || 0) * 100 + +(m[3] || 0) : 1e9; };
+        const timeline = [...articles].sort((x, y) => key(x.date) - key(y.date));
+        const recent = [...timeline].reverse().slice(0, 4);
 
         heroContainer.innerHTML = `
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                <!-- 좌측 기사 헤드라인 및 요약 -->
-                <div class="lg:col-span-7 space-y-6 text-white z-10">
-                    <div class="inline-flex items-center gap-2">
-                        <span class="gold-badge text-xs px-3 py-1 rounded-full uppercase tracking-wider font-bold">
-                            ★ 2026 COVER STORY
-                        </span>
-                        <span class="text-xs text-blue-200 uppercase tracking-widest font-mono">
-                            ${coverArticle.categoryEn || 'SPECIAL REPORT'}
-                        </span>
-                    </div>
-
-                    <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif-kr font-bold leading-tight text-white drop-shadow">
-                        ${coverArticle.title}
-                    </h1>
-
-                    <p class="text-stone-300 font-serif-kr text-base sm:text-lg leading-relaxed line-clamp-3">
-                        ${coverArticle.subtitle || coverArticle.summary}
-                    </p>
-
-                    <div class="flex flex-wrap items-center gap-4 text-xs text-stone-300 pt-2 border-t border-white/10">
-                        <span class="flex items-center gap-1.5 font-medium">
-                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                            ${coverArticle.reporter}
-                        </span>
-                        <span>•</span>
-                        <span>📅 ${coverArticle.date}</span>
-                        <span>•</span>
-                        <span>⏱️ 읽는 시간 약 ${coverArticle.readTime || '5분'}</span>
-                    </div>
-
-                    <div class="pt-4 flex flex-wrap items-center gap-3">
-                        <button type="button" class="btn-read-cover bg-amber-500 hover:bg-amber-400 text-stone-900 font-bold px-6 py-3 rounded-lg shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5 flex items-center gap-2" data-id="${coverArticle.id}">
-                            <span>커버 스토리 전문 읽기</span>
-                            <span>→</span>
-                        </button>
-                        <a href="#article-grid-section" class="px-5 py-3 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium text-sm transition">
-                            전체 기사 목차 보기
-                        </a>
-                    </div>
+            <div class="wrap">
+                <div class="hero-top">
+                    <h1 class="hero-mast">INDUK PRESS</h1>
+                    <p class="hero-intro"><strong>2026 연말호</strong>인덕대학교 총학생회 언론부가 현장에서 기록한 한 해의 이야기</p>
                 </div>
-
-                <!-- 우측 매거진 커버 비주얼 프레임 -->
-                <div class="lg:col-span-5 relative group">
-                    <div class="absolute -inset-1.5 bg-gradient-to-r from-amber-400 to-amber-600 rounded-2xl blur opacity-30 group-hover:opacity-50 transition duration-500"></div>
-                    <div class="relative bg-slate-900 rounded-xl overflow-hidden border border-white/20 shadow-2xl">
-                        <img src="${coverArticle.coverImage}" alt="${coverArticle.title}" class="w-full h-[380px] sm:h-[420px] object-cover group-hover:scale-105 transition duration-700">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex flex-col justify-end p-6">
-                            <span class="text-amber-400 text-xs tracking-widest uppercase font-mono mb-1">INDUK UNIVERSITY PRESS</span>
-                            <span class="text-white text-sm font-serif-kr line-clamp-2">${coverArticle.title}</span>
+                <div class="hero-grid">
+                    <article class="hero-card is-intro">
+                        <img class="hero-img" src="images/articles/entrance-1.jpg" alt="">
+                        <div class="hero-text">
+                            <span class="chip chip-accent">2026 ANNUAL</span>
+                            <h2 class="hero-title">2026, 인덕의 한 해를<br>기록하다</h2>
+                            <p class="hero-sub">2월의 입학식부터 연지축제, 농촌일손돕기까지. 총학생회 언론부가 카메라를 들고 함께한 ${articles.length}개의 현장을 한 권에 담았습니다.</p>
+                            <div class="hero-meta">
+                                <span>손과 머리로 無에서 有로</span>
+                                <span class="hero-btns">
+                                    <a class="btn-white" href="#article-grid-section">이번 호 기사 보기</a>
+                                    <button type="button" class="btn-ghost light hero-book-btn">책 펼쳐 보기</button>
+                                </span>
+                            </div>
                         </div>
-                    </div>
+                    </article>
+                    <aside class="hero-rail" aria-label="최근 기사">
+                        <div class="rail-head">
+                            <h3>최근 기록</h3>
+                            <a href="#article-grid-section">전체 보기</a>
+                        </div>
+                        <ul class="rail-list">
+                            ${recent.map(a => `
+                                <li><button type="button" class="cover-line" data-id="${a.id}">
+                                    <img src="${a.coverImage}" alt="" loading="lazy">
+                                    <span class="rail-text">
+                                        <span class="rail-cat">${a.category} · ${a.date}</span>
+                                        <span class="rail-title">${a.title}</span>
+                                    </span>
+                                </button></li>`).join("")}
+                        </ul>
+                        <button type="button" class="rail-book">
+                            <span class="rail-book-en">ANNUAL BOOK</span>
+                            <span class="rail-book-ko">이번 호를 한 권의 책으로 넘겨 보기</span>
+                            <span class="rail-book-arrow" aria-hidden="true">↗</span>
+                        </button>
+                    </aside>
                 </div>
             </div>
         `;
 
-        const readCoverBtn = heroContainer.querySelector(".btn-read-cover");
-        if (readCoverBtn) {
-            readCoverBtn.addEventListener("click", () => {
-                this.openReader(coverArticle.id);
-            });
-        }
+        const openBook = () => { if (window.bookBuilder) window.bookBuilder.open(false); };
+        heroContainer.querySelectorAll(".cover-line").forEach(btn =>
+            btn.addEventListener("click", () => this.openReader(btn.getAttribute("data-id"))));
+        heroContainer.querySelector(".rail-book").addEventListener("click", openBook);
+        heroContainer.querySelector(".hero-book-btn").addEventListener("click", openBook);
     }
 
     // 기사 그리드 렌더링
@@ -262,69 +339,46 @@ class MagazineApp {
             );
         }
 
-        if (countSpan) countSpan.innerText = `${articles.length}편의 기사`;
+        if (countSpan) countSpan.innerText = `${articles.length}편`;
 
         if (articles.length === 0) {
             gridContainer.innerHTML = `
-                <div class="col-span-full py-16 text-center bg-white rounded-xl border border-stone-200">
-                    <p class="text-3xl mb-3">📰</p>
-                    <h3 class="text-lg font-bold text-stone-800 font-serif-kr">해당하는 기사가 없습니다.</h3>
-                    <p class="text-sm text-stone-500 mt-1">검색어를 변경하시거나 새 기사 작성 폼을 통해 기사를 등록해 보세요!</p>
-                    <button type="button" onclick="window.magazineEditor.openEditor()" class="mt-4 px-4 py-2 bg-blue-900 text-white rounded-lg text-xs font-bold hover:bg-blue-800 transition">
-                        ✍️ 새 기사 작성하기
-                    </button>
+                <div class="empty-state">
+                    <h3>찾는 기사가 없습니다</h3>
+                    <p>다른 검색어를 넣거나 카테고리를 바꿔 보세요. 직접 기사를 써서 실을 수도 있습니다.</p>
+                    <button type="button" class="btn-solid" onclick="window.magazineEditor.openEditor()">기사 쓰기</button>
                 </div>
             `;
             return;
         }
 
-        gridContainer.innerHTML = articles.map(article => `
-            <article class="article-card rounded-xl overflow-hidden flex flex-col cursor-pointer group" data-id="${article.id}">
-                <div class="card-thumb-container relative h-52 bg-stone-100 overflow-hidden">
-                    <img src="${article.coverImage}" alt="${article.title}" class="card-thumb w-full h-full object-cover">
-                    <div class="absolute top-3 left-3 flex gap-1.5">
-                        <span class="category-pill bg-blue-950/80 backdrop-blur-md text-white border border-white/10">
-                            ${article.category}
-                        </span>
-                        ${article.isCover ? '<span class="category-pill bg-amber-500 text-stone-900 font-bold">커버</span>' : ''}
-                    </div>
-                    <span class="absolute bottom-3 right-3 text-[11px] bg-black/60 backdrop-blur-md text-white px-2 py-0.5 rounded font-mono">
-                        ⏱️ ${article.readTime || '4분'}
-                    </span>
+        const featured = this.currentFilter === "all" && !this.searchQuery;
+        gridContainer.innerHTML = articles.map((article, i) => {
+            const variant = featured ? (i === 0 ? " is-lead" : (i <= 2 ? " is-half" : "")) : "";
+            return `
+            <article class="article-card${variant}" data-id="${article.id}" tabindex="0" role="button" aria-label="${article.title.replace(/"/g, "&quot;")} 읽기">
+                <div class="card-media">
+                    <img src="${article.coverImage}" alt="" class="card-thumb" loading="lazy">
+                    ${article.isCover ? '<span class="card-badge">표지</span>' : ''}
                 </div>
-
-                <div class="p-6 flex-1 flex flex-col justify-between">
-                    <div>
-                        <div class="text-xs text-stone-400 font-sans mb-2 flex items-center gap-1.5">
-                            <span>${article.date}</span>
-                            <span>•</span>
-                            <span class="text-stone-600 font-medium">${article.reporter}</span>
-                        </div>
-                        <h3 class="text-xl font-serif-kr font-bold text-stone-900 group-hover:text-blue-900 transition leading-snug line-clamp-2 mb-2">
-                            ${article.title}
-                        </h3>
-                        <p class="text-xs text-stone-600 line-clamp-2 leading-relaxed font-serif-kr">
-                            ${article.subtitle || article.summary || ''}
-                        </p>
-                    </div>
-
-                    <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between">
-                        <div class="flex flex-wrap gap-1">
-                            ${(article.tags || []).slice(0, 2).map(tag => `<span class="text-[10px] bg-stone-100 text-stone-600 px-2 py-0.5 rounded">#${tag}</span>`).join('')}
-                        </div>
-                        <span class="text-xs font-bold text-blue-900 flex items-center gap-1 group-hover:translate-x-1 transition duration-200">
-                            기사 읽기 <span>→</span>
-                        </span>
+                <div class="card-text">
+                    <div class="card-kicker">${article.category}</div>
+                    <h3 class="card-title">${article.title}</h3>
+                    <p class="card-sub">${article.subtitle || article.summary || ''}</p>
+                    <div class="card-meta">
+                        <span class="reporter">${article.reporter}</span>
+                        <span>${article.date}, ${article.readTime || '4분'}</span>
                     </div>
                 </div>
-            </article>
-        `).join("");
+            </article>`;
+        }).join("");
 
         // 기사 카드 클릭 시 상세 읽기 모달
         gridContainer.querySelectorAll(".article-card").forEach(card => {
-            card.addEventListener("click", () => {
-                const id = card.getAttribute("data-id");
-                this.openReader(id);
+            const open = () => this.openReader(card.getAttribute("data-id"));
+            card.addEventListener("click", open);
+            card.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
             });
         });
     }
@@ -338,8 +392,8 @@ class MagazineApp {
         this.currentArticleId = articleId;
 
         document.getElementById("reader-category").innerText = article.category;
-        document.getElementById("reader-date").innerText = `발행일: ${article.date}`;
-        document.getElementById("reader-readtime").innerText = `소요시간: ${article.readTime || '4분'}`;
+        document.getElementById("reader-date").innerText = article.date;
+        document.getElementById("reader-readtime").innerText = `${article.date} 발행, 읽는 데 ${article.readTime || '4분'}`;
         document.getElementById("reader-title").innerText = article.title;
         document.getElementById("reader-subtitle").innerText = article.subtitle || "";
         document.getElementById("reader-reporter").innerText = article.reporter;
@@ -352,7 +406,7 @@ class MagazineApp {
         // 태그
         const tagsContainer = document.getElementById("reader-tags");
         if (tagsContainer) {
-            tagsContainer.innerHTML = (article.tags || []).map(t => `<span class="text-xs bg-stone-100 text-stone-700 px-2.5 py-1 rounded-full">#${t}</span>`).join("");
+            tagsContainer.innerHTML = (article.tags || []).map(t => `<span>#${t}</span>`).join("");
         }
 
         const modal = document.getElementById("reader-modal");
@@ -362,6 +416,10 @@ class MagazineApp {
         // 모달 스크롤 맨 위로 이동
         const modalScroll = document.getElementById("reader-scroll-box");
         if (modalScroll) modalScroll.scrollTop = 0;
+        const bar = document.getElementById("reader-progress-bar");
+        if (bar) bar.style.width = "0%";
+        const closeBtn = document.getElementById("close-reader-btn");
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
     }
 
     closeReader() {
@@ -376,30 +434,20 @@ class MagazineApp {
         if (!container) return;
 
         // 스티커 메모 회전 각도 랜덤감
-        const angles = [-2, 1, -1.5, 2, -1, 1.5, 0];
+        const angles = [-1.6, 1.1, -0.8, 1.8, -1.2, 0.6, 0];
 
         container.innerHTML = this.wishes.map((w, index) => {
             const rot = angles[index % angles.length];
             return `
-                <div class="wish-note wish-${w.color || 'yellow'} p-5 rounded-lg flex flex-col justify-between min-h-[185px] relative group" style="transform: rotate(${rot}deg);" data-id="${w.id}">
-                    <!-- 상단 미니 툴바 (수정 / 삭제 버튼) -->
-                    <div class="flex items-center justify-between gap-1 mb-2">
-                        <span class="text-[10px] font-mono uppercase tracking-wider opacity-60 font-bold">2026 WISH</span>
-                        <div class="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition">
-                            <button type="button" class="btn-edit-wish px-2 py-0.5 rounded text-[11px] bg-black/5 hover:bg-black/15 font-semibold text-stone-800 transition flex items-center gap-1" data-id="${w.id}" title="메모 수정">
-                                <span>✏️</span> <span>수정</span>
-                            </button>
-                            <button type="button" class="btn-delete-wish px-1.5 py-0.5 rounded text-[11px] bg-black/5 hover:bg-red-500 hover:text-white font-semibold text-stone-700 transition" data-id="${w.id}" title="메모 삭제">
-                                <span>🗑️</span>
-                            </button>
-                        </div>
+                <div class="wish-note wish-${w.color || 'yellow'}" style="transform: rotate(${rot}deg);" data-id="${w.id}">
+                    <div class="wish-tools">
+                        <button type="button" class="btn-edit-wish" data-id="${w.id}" aria-label="메모 고치기">고치기</button>
+                        <button type="button" class="btn-delete-wish" data-id="${w.id}" aria-label="메모 지우기">지우기</button>
                     </div>
-
-                    <p class="font-serif-kr text-sm leading-relaxed mb-4">"${w.text}"</p>
-
-                    <div class="flex items-center justify-between text-xs pt-2 border-t border-black/10 font-sans">
-                        <span class="font-bold truncate max-w-[120px]">${w.author}</span>
-                        <span class="opacity-70 text-[11px]">${w.date}</span>
+                    <p class="wish-text">${w.text}</p>
+                    <div class="wish-foot">
+                        <span class="wish-author">${w.author}</span>
+                        <span class="wish-date">${w.date}</span>
                     </div>
                 </div>
             `;
@@ -457,7 +505,7 @@ class MagazineApp {
         const colorInput = document.querySelector('input[name="edit-wish-color"]:checked') || { value: "yellow" };
 
         if (!text) {
-            alert("응원 메시지 내용을 입력해 주세요!");
+            showToast("남길 말을 적어 주세요.");
             return;
         }
 
@@ -475,17 +523,17 @@ class MagazineApp {
             this.saveWishes();
             this.renderWishBoard();
             this.closeEditWishModal();
-            alert("롤링페이퍼 메모가 성공적으로 수정되었습니다! ✨");
+            showToast("메모를 고쳤습니다.");
         }
     }
 
     // 롤링페이퍼 메모 삭제 처리
     handleDeleteWish(id) {
-        if (confirm("이 롤링페이퍼 메모를 삭제하시겠습니까?")) {
+        if (confirm("이 메모를 지울까요?")) {
             this.wishes = this.wishes.filter(w => w.id !== id);
             this.saveWishes();
             this.renderWishBoard();
-            alert("메모가 삭제되었습니다.");
+            showToast("메모를 지웠습니다.");
         }
     }
 
@@ -499,7 +547,7 @@ class MagazineApp {
         const text = textInput.value.trim();
 
         if (!text) {
-            alert("연말 한마디 내용을 작성해 주세요!");
+            showToast("남길 말을 적어 주세요.");
             return;
         }
 
@@ -520,7 +568,7 @@ class MagazineApp {
 
         authorInput.value = "";
         textInput.value = "";
-        alert("연말 응원 메시지가 소원 보드에 부착되었습니다! 🎄");
+        showToast("메모를 붙였습니다.");
     }
 
     // 겨울 눈 내리는 효과 캔버스
@@ -538,7 +586,7 @@ class MagazineApp {
         });
 
         const flakes = [];
-        const flakeCount = 55;
+        const flakeCount = window.innerWidth < 680 ? 40 : 80;
 
         for (let i = 0; i < flakeCount; i++) {
             flakes.push({
@@ -581,7 +629,8 @@ class MagazineApp {
 
                 ctx.beginPath();
                 ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
-                ctx.fillStyle = `rgba(235, 245, 255, ${f.opacity})`;
+                // 밝은 바탕에서도 보이도록 차가운 회청색 눈송이
+                ctx.fillStyle = `rgba(232, 214, 178, ${f.opacity * 0.85})`;
                 ctx.fill();
             }
 
@@ -591,6 +640,18 @@ class MagazineApp {
         requestAnimationFrame(drawFlakes);
     }
 }
+
+// 화면 하단 알림
+let toastTimer = null;
+function showToast(message) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("is-on"), 2600);
+}
+window.showToast = showToast;
 
 // 글로벌 인스턴스 초기화
 document.addEventListener("DOMContentLoaded", () => {

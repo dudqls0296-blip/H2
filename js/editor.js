@@ -3,19 +3,56 @@
  * Induk University Press - Magazine Creator & Article Form Engine
  */
 
+// 내보낸 content/articles.js 맨 위에 붙는 안내문
+const ARTICLES_FILE_HEADER = `/* ==========================================================
+   INDUK PRESS — 기사 원고 파일
+   ----------------------------------------------------------
+   이 파일에 적힌 기사가 홈페이지와 책(연말 잡지)에 실립니다.
+   GitHub에 올리면 누가 접속해도 같은 기사가 보입니다.
+
+   ■ 기사 추가하는 방법
+     1) 아래 배열에 { ... } 하나를 복사해 붙이고 내용을 바꿉니다.
+        (기사 사이에는 쉼표 , 를 꼭 넣어 주세요)
+     2) 사진은 images/articles/ 폴더에 넣고 경로를 적습니다.
+        예) coverImage: "images/articles/festival-01.jpg"
+     3) 또는 홈페이지의 [기사 쓰기]로 작성한 뒤
+        [기사 관리] → [사이트 파일로 내보내기]를 누르면
+        이 파일과 사진이 함께 담긴 ZIP이 만들어집니다.
+        ZIP을 풀어 H2 폴더에 덮어쓰고 커밋하면 끝입니다.
+
+   ■ 항목 설명
+     id          겹치지 않는 영문 이름 (예: "art-festival-2026")
+     isCover     true 이면 표지 기사 (한 편만)
+     category    커버 스토리 / 캠퍼스 보도 / 인덕 피플 / 문화 & 라이프 /
+                 포토 에세이 / 기획 르포 / 언론부 후기 / 자유 투고
+     categoryEn  영문 카테고리 (없어도 됨)
+     title       제목            subtitle   부제
+     reporter    바이라인        date       "2026.12.30"
+     readTime    "4분"           tags       ["태그", "태그"]
+     coverImage  대표 사진 경로  summary    목록용 요약 (없으면 제목)
+     content     본문 HTML. 쓸 수 있는 서식:
+       <p class="lead-paragraph">첫 문단 (첫 글자가 크게)</p>
+       <p>일반 문단</p>
+       <h3 class="article-subheading">소제목</h3>
+       <blockquote class="magazine-quote">"인용" <cite>— 출처</cite></blockquote>
+       <div class="article-inline-image"><img src="images/articles/사진.jpg" alt="설명">
+         <span class="caption">사진 설명</span></div>
+       <hr>
+   ========================================================== */`;
+
 class MagazineEditor {
     constructor() {
         this.articles = [];
         this.currentEditingId = null;
         this.presetImages = [
-            { label: "캠퍼스 도서관", url: "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80" },
-            { label: "카메라 & 미디어", url: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1000&q=80" },
-            { label: "강의실 & 토론", url: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1000&q=80" },
-            { label: "겨울 카페 & 감성", url: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1000&q=80" },
-            { label: "캠퍼스 설경", url: "https://images.unsplash.com/photo-1491555103944-7c647fd857e6?auto=format&fit=crop&w=1000&q=80" },
-            { label: "청춘 & 팀 프로젝트", url: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80" },
-            { label: "만년필 & 취재수첩", url: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1000&q=80" },
-            { label: "동아리 공연 & 축제", url: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1000&q=80" }
+            { label: "월하연회", url: "images/pr-desk-1.jpg" },
+            { label: "연지체전", url: "images/articles/yeonji-1.jpg" },
+            { label: "체전 운동장", url: "images/articles/yeonji-6.jpg" },
+            { label: "입학식", url: "images/articles/entrance-1.jpg" },
+            { label: "총장 취임", url: "images/articles/president-1.jpg" },
+            { label: "푸드트럭", url: "images/articles/moon-5.jpg" },
+            { label: "농촌일손돕기", url: "images/articles/farm-1.jpg" },
+            { label: "단체 줄넘기", url: "images/articles/yeonji-2.jpg" }
         ];
 
         this.init();
@@ -27,24 +64,90 @@ class MagazineEditor {
         this.renderPresetSelector();
     }
 
-    // 로컬 스토리지 또는 기본 데이터 로드
+    // 사이트 원고(content/articles.js)를 기준으로, 이 브라우저에서 쓰거나 고친 것만 덧입힌다
+    baseArticles() {
+        return (window.PRESS_ARTICLES || DEFAULT_ARTICLES || []).map(a => ({ ...a }));
+    }
+
     loadArticles() {
-        const stored = localStorage.getItem("induk_press_articles");
-        if (stored) {
-            try {
-                this.articles = JSON.parse(stored);
-            } catch (e) {
-                console.error("저장된 기사 데이터를 파싱하는 중 오류 발생:", e);
-                this.articles = [...DEFAULT_ARTICLES];
+        const base = this.baseArticles();
+        let local = { created: [], edited: {}, hidden: [] };
+        try {
+            const v2 = localStorage.getItem("induk_press_local_v2");
+            if (v2) local = Object.assign(local, JSON.parse(v2));
+            else {
+                // 예전 저장 방식(전체 목록 저장)에서 옮겨 오기
+                const old = JSON.parse(localStorage.getItem("induk_press_articles") || "null");
+                if (Array.isArray(old)) {
+                    const baseIds = new Set(base.map(a => a.id));
+                    local.created = old.filter(a => !baseIds.has(a.id));
+                    localStorage.removeItem("induk_press_articles");
+                }
             }
-        } else {
-            this.articles = [...DEFAULT_ARTICLES];
-            this.saveToStorage();
+        } catch (err) {
+            console.error("저장된 기사 데이터를 읽지 못했습니다:", err);
         }
+        this.local = local;
+        const byBase = base
+            .filter(a => !local.hidden.includes(a.id))
+            .map(a => local.edited[a.id] ? { ...a, ...local.edited[a.id] } : a);
+        this.articles = [...local.created, ...byBase];
+        // 표지 기사가 둘 이상이면 하나만 남긴다
+        let seen = false;
+        this.articles.forEach(a => { if (a.isCover) { if (seen) a.isCover = false; seen = true; } });
+    }
+
+    articleStatus(article) {
+        const base = this.baseArticles().find(a => a.id === article.id);
+        if (!base) return "local";
+        return this.sameArticle(base, article) ? "site" : "edited";
+    }
+
+    sameArticle(a, b) {
+        const keys = ["title", "subtitle", "category", "reporter", "date", "readTime", "coverImage", "summary", "content", "isCover"];
+        return keys.every(k => JSON.stringify(a[k] ?? "") === JSON.stringify(b[k] ?? "")) &&
+            JSON.stringify(a.tags || []) === JSON.stringify(b.tags || []);
     }
 
     saveToStorage() {
-        localStorage.setItem("induk_press_articles", JSON.stringify(this.articles));
+        const base = this.baseArticles();
+        const baseIds = new Set(base.map(a => a.id));
+        const local = { created: [], edited: {}, hidden: [] };
+        this.articles.forEach(a => {
+            if (!baseIds.has(a.id)) local.created.push(a);
+            else if (!this.sameArticle(base.find(b => b.id === a.id), a)) local.edited[a.id] = a;
+        });
+        const present = new Set(this.articles.map(a => a.id));
+        local.hidden = base.filter(a => !present.has(a.id)).map(a => a.id);
+        this.local = local;
+        try {
+            localStorage.setItem("induk_press_local_v2", JSON.stringify(local));
+            return true;
+        } catch (err) {
+            showToast("브라우저 저장 공간이 가득 찼습니다. [사이트 파일로 내보내기]로 저장한 뒤 사진 수를 줄여 주세요.");
+            return false;
+        }
+    }
+
+    // 사진을 가로 최대 1600px JPG로 줄인다 (저장 공간·로딩 속도 절약)
+    async compressImage(file, max = 1600, quality = 0.84) {
+        const url = URL.createObjectURL(file);
+        try {
+            const img = await new Promise((res, rej) => {
+                const i = new Image();
+                i.onload = () => res(i);
+                i.onerror = rej;
+                i.src = url;
+            });
+            const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.naturalWidth * scale);
+            canvas.height = Math.round(img.naturalHeight * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL("image/jpeg", quality);
+        } finally {
+            URL.revokeObjectURL(url);
+        }
     }
 
     bindEvents() {
@@ -110,6 +213,14 @@ class MagazineEditor {
         const importInput = document.getElementById("import-json-input");
         if (importInput) importInput.addEventListener("change", (e) => this.importArticlesJSON(e));
 
+        const inlineFile = document.getElementById("inline-image-file");
+        const inlineBtn = document.getElementById("tool-img-file");
+        if (inlineBtn && inlineFile) inlineBtn.addEventListener("click", () => inlineFile.click());
+        if (inlineFile) inlineFile.addEventListener("change", (e) => this.handleInlineImage(e));
+
+        const exportSiteBtn = document.getElementById("export-site-btn");
+        if (exportSiteBtn) exportSiteBtn.addEventListener("click", () => this.exportSitePackage());
+
         const resetDefaultBtn = document.getElementById("reset-default-btn");
         if (resetDefaultBtn) resetDefaultBtn.addEventListener("click", () => this.resetToDefault());
     }
@@ -120,11 +231,9 @@ class MagazineEditor {
         if (!container) return;
 
         container.innerHTML = this.presetImages.map(img => `
-            <button type="button" class="preset-img-btn group relative rounded overflow-hidden border border-gray-200 hover:border-blue-700 transition" data-url="${img.url}">
-                <img src="${img.url}" alt="${img.label}" class="w-full h-12 object-cover group-hover:scale-105 transition duration-300">
-                <span class="absolute inset-0 bg-black/40 text-white text-[10px] flex items-center justify-center font-medium p-1 text-center">
-                    ${img.label}
-                </span>
+            <button type="button" class="preset-img-btn" data-url="${img.url}" aria-label="${img.label} 사진 고르기">
+                <img src="${img.url}" alt="" loading="lazy">
+                <span>${img.label}</span>
             </button>
         `).join("");
 
@@ -140,24 +249,40 @@ class MagazineEditor {
         });
     }
 
-    // 로컬 파일 업로드 Base64 변환
-    handleImageFileUpload(event) {
+    // 대표 사진 첨부: 줄여서 넣는다
+    async handleImageFileUpload(event) {
         const file = event.target.files[0];
         if (!file) return;
-
-        if (file.size > 4 * 1024 * 1024) {
-            alert("이미지 용량이 너무 큽니다. (최대 4MB 권장)");
+        if (!file.type.startsWith("image/")) {
+            showToast("사진 파일(JPG, PNG 등)만 올릴 수 있습니다.");
             return;
         }
-
-        const reader = new FileReader();
-        reader.onload = (e) => {
-            const base64Data = e.target.result;
+        try {
+            const dataUrl = await this.compressImage(file);
             const urlInput = document.getElementById("form-image-url");
-            if (urlInput) urlInput.value = base64Data;
-            this.updateImagePreview(base64Data);
-        };
-        reader.readAsDataURL(file);
+            if (urlInput) urlInput.value = dataUrl;
+            this.updateImagePreview(dataUrl);
+        } catch (err) {
+            showToast("사진을 읽지 못했습니다. 다른 파일로 다시 시도해 주세요.");
+        }
+    }
+
+    // 본문에 내 사진 넣기
+    async handleInlineImage(event) {
+        const file = event.target.files[0];
+        event.target.value = "";
+        if (!file) return;
+        try {
+            const dataUrl = await this.compressImage(file);
+            const textarea = document.getElementById("form-content");
+            const snippet = `\n<div class="article-inline-image">\n    <img src="${dataUrl}" alt="사진 설명">\n    <span class="caption">사진 설명을 입력하세요.</span>\n</div>\n`;
+            const start = textarea.selectionStart;
+            textarea.value = textarea.value.slice(0, start) + snippet + textarea.value.slice(textarea.selectionEnd);
+            textarea.focus();
+            showToast("본문에 사진을 넣었습니다. 캡션을 고쳐 주세요.");
+        } catch (err) {
+            showToast("사진을 읽지 못했습니다. 다른 파일로 다시 시도해 주세요.");
+        }
     }
 
     updateImagePreview(url) {
@@ -193,8 +318,8 @@ class MagazineEditor {
             { id: "tool-h3", snippet: '\n<h3 class="article-subheading">소제목을 입력하세요</h3>\n' },
             { id: "tool-p", snippet: '\n<p>본문 단락 내용을 작성하세요.</p>\n' },
             { id: "tool-quote", snippet: '\n<blockquote class="magazine-quote">\n    "학우들의 목소리를 담은 핵심 명언 또는 인용구를 입력하세요."\n    <cite>— 인터뷰이 또는 출처</cite>\n</blockquote>\n' },
-            { id: "tool-img", snippet: '\n<div class="article-inline-image">\n    <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000&q=80" alt="사진 설명">\n    <span class="caption">▲ 사진에 대한 캡션 설명을 입력하세요.</span>\n</div>\n' },
-            { id: "tool-hr", snippet: '\n<hr class="my-8 border-t border-gray-200">\n' }
+            { id: "tool-img", snippet: '\n<div class="article-inline-image">\n    <img src="images/pr-vision-camp.jpg" alt="사진 설명">\n    <span class="caption">▲ 사진에 대한 캡션 설명을 입력하세요.</span>\n</div>\n' },
+            { id: "tool-hr", snippet: '\n<hr>\n' }
         ];
 
         tools.forEach(t => {
@@ -238,26 +363,20 @@ class MagazineEditor {
         const tabList = document.getElementById("tab-list-btn");
 
         [formView, previewView, listView].forEach(v => v && v.classList.add("hidden"));
-        [tabForm, tabPreview, tabList].forEach(b => {
-            if (b) {
-                b.classList.remove("text-blue-900", "border-b-2", "border-blue-900", "font-bold");
-                b.classList.add("text-gray-500");
-            }
-        });
+        [tabForm, tabPreview, tabList].forEach(b => b && b.classList.remove("is-active"));
 
         if (tabName === "form") {
             formView.classList.remove("hidden");
-            tabForm.classList.add("text-blue-900", "border-b-2", "border-blue-900", "font-bold");
-            tabForm.classList.remove("text-gray-500");
+            tabForm.classList.add("is-active");
         } else if (tabName === "preview") {
             previewView.classList.remove("hidden");
-            tabPreview.classList.add("text-blue-900", "border-b-2", "border-blue-900", "font-bold");
-            tabPreview.classList.remove("text-gray-500");
+            tabPreview.classList.add("is-active");
         } else if (tabName === "list") {
             listView.classList.remove("hidden");
-            tabList.classList.add("text-blue-900", "border-b-2", "border-blue-900", "font-bold");
-            tabList.classList.remove("text-gray-500");
+            tabList.classList.add("is-active");
         }
+        const body = document.querySelector("#editor-modal .modal-body");
+        if (body) body.scrollTop = 0;
     }
 
     // 폼 초기화
@@ -266,8 +385,8 @@ class MagazineEditor {
         document.getElementById("form-editing-id").value = "";
         document.getElementById("form-title").value = "";
         document.getElementById("form-subtitle").value = "";
-        document.getElementById("form-category").value = "캠퍼스 보도";
-        document.getElementById("form-reporter").value = "언론부 취재기자";
+        document.getElementById("form-category").value = "학교 소식";
+        document.getElementById("form-reporter").value = "총학생회 언론부";
         document.getElementById("form-readtime").value = "4분";
         
         // 오늘 날짜 기본 입력
@@ -275,8 +394,8 @@ class MagazineEditor {
         const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
         document.getElementById("form-date").value = dateStr;
         
-        document.getElementById("form-image-url").value = "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80";
-        this.updateImagePreview("https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80");
+        document.getElementById("form-image-url").value = "images/pr-desk-1.jpg";
+        this.updateImagePreview("images/pr-desk-1.jpg");
         document.getElementById("form-image-file").value = "";
         document.getElementById("form-summary").value = "";
         document.getElementById("form-tags").value = "인덕대학교, 언론부, 2026연말";
@@ -294,9 +413,9 @@ class MagazineEditor {
 
 <p>마무리 문단을 작성하세요. 연말을 맞아 학우들에게 전하는 따스한 격려와 메시지로 맺을 수 있습니다.</p>`;
 
-        document.getElementById("form-status-badge").innerText = "신규 기사 작성 모드";
-        document.getElementById("form-status-badge").className = "text-xs px-2.5 py-1 rounded bg-green-100 text-green-800 font-semibold";
-        document.getElementById("save-btn-text").innerText = "잡지에 기사 발행하기";
+        document.getElementById("form-status-badge").innerText = "새 기사";
+        document.getElementById("form-status-badge").className = "status status-new";
+        document.getElementById("save-btn-text").innerText = "기사 발행하기";
     }
 
     // 기존 기사 폼으로 불러오기
@@ -308,7 +427,7 @@ class MagazineEditor {
         document.getElementById("form-editing-id").value = article.id;
         document.getElementById("form-title").value = article.title || "";
         document.getElementById("form-subtitle").value = article.subtitle || "";
-        document.getElementById("form-category").value = article.category || "캠퍼스 보도";
+        document.getElementById("form-category").value = article.category || "학교 소식";
         document.getElementById("form-reporter").value = article.reporter || "";
         document.getElementById("form-date").value = article.date || "";
         document.getElementById("form-readtime").value = article.readTime || "4분";
@@ -319,9 +438,9 @@ class MagazineEditor {
         document.getElementById("form-is-cover").checked = !!article.isCover;
         document.getElementById("form-content").value = article.content || "";
 
-        document.getElementById("form-status-badge").innerText = `기사 수정 중 (#${article.id})`;
-        document.getElementById("form-status-badge").className = "text-xs px-2.5 py-1 rounded bg-amber-100 text-amber-800 font-semibold";
-        document.getElementById("save-btn-text").innerText = "수정 내용 저장하기";
+        document.getElementById("form-status-badge").innerText = "고치는 중: " + (article.title.length > 24 ? article.title.slice(0, 24) + "…" : article.title);
+        document.getElementById("form-status-badge").className = "status status-edit";
+        document.getElementById("save-btn-text").innerText = "고친 내용 저장";
     }
 
     // 기사 저장 처리 (신규 생성 or 기존 수정)
@@ -332,14 +451,14 @@ class MagazineEditor {
         const reporter = document.getElementById("form-reporter").value.trim();
         const date = document.getElementById("form-date").value.trim();
         const readTime = document.getElementById("form-readtime").value.trim() || "3분";
-        const coverImage = document.getElementById("form-image-url").value.trim() || "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80";
+        const coverImage = document.getElementById("form-image-url").value.trim() || "images/pr-desk-1.jpg";
         const summary = document.getElementById("form-summary").value.trim();
         const tagsRaw = document.getElementById("form-tags").value.trim();
         const isCover = document.getElementById("form-is-cover").checked;
         const content = document.getElementById("form-content").value.trim();
 
         if (!title) {
-            alert("기사 제목을 입력해 주세요!");
+            showToast("제목을 입력해 주세요.");
             return;
         }
 
@@ -347,14 +466,13 @@ class MagazineEditor {
 
         // 카테고리 영문 매핑
         const categoryEnMap = {
-            "커버 스토리": "COVER STORY",
-            "캠퍼스 보도": "CAMPUS REPORT",
-            "인덕 피플": "PEOPLE & INTERVIEW",
-            "문화 & 라이프": "CULTURE & LIFE",
+            "학교 소식": "CAMPUS",
+            "축제·행사": "FESTIVAL",
+            "학과 소식": "DEPARTMENT",
+            "봉사·나눔": "VOLUNTEER",
+            "인덕 피플": "PEOPLE",
             "포토 에세이": "PHOTO ESSAY",
-            "기획 르포": "SPECIAL REPORT",
-            "언론부 후기": "EDITORIAL NOTE",
-            "자유 투고": "OPINION"
+            "언론부 후기": "EDITORIAL NOTE"
         };
 
         // 만약 커버 스토리로 지정했으면 다른 기사들의 isCover는 해제
@@ -409,7 +527,7 @@ class MagazineEditor {
             window.magazineApp.refreshMagazine();
         }
 
-        alert(this.currentEditingId ? "기사가 성공적으로 수정되었습니다!" : "새로운 기사가 연말 잡지에 발행되었습니다!");
+        showToast(this.currentEditingId ? "고친 내용을 저장했습니다." : "기사를 발행했습니다.");
         
         // 관리 탭으로 이동하여 결과 확인
         this.renderArticlesManagementList();
@@ -427,48 +545,29 @@ class MagazineEditor {
         const reporter = document.getElementById("form-reporter").value || "언론부 기자";
         const date = document.getElementById("form-date").value || "2026.12.30";
         const readTime = document.getElementById("form-readtime").value || "4분";
-        const coverImage = document.getElementById("form-image-url").value || "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80";
+        const coverImage = document.getElementById("form-image-url").value || "images/pr-desk-1.jpg";
         const content = document.getElementById("form-content").value || "<p>기사 본문을 작성하면 실시간으로 잡지 스타일이 적용됩니다.</p>";
         const tags = document.getElementById("form-tags").value.split(",").map(t => t.trim()).filter(Boolean);
 
         previewContainer.innerHTML = `
-            <div class="max-w-3xl mx-auto bg-white p-6 sm:p-10 rounded-xl shadow-sm border border-stone-200">
-                <div class="flex items-center justify-between border-b border-stone-200 pb-4 mb-6">
-                    <span class="category-pill bg-blue-900 text-white font-bold">${category}</span>
-                    <div class="text-xs text-stone-500 font-sans space-x-2">
-                        <span>📅 ${date}</span>
-                        <span>•</span>
-                        <span>⏱️ 소요시간 ${readTime}</span>
-                    </div>
-                </div>
-
-                <h1 class="text-2xl sm:text-3xl font-serif-kr font-bold text-slate-900 leading-snug mb-3">
-                    ${title}
-                </h1>
-                
-                ${subtitle ? `<p class="text-stone-600 font-serif-kr text-base mb-6 pb-4 border-b border-stone-100">${subtitle}</p>` : ''}
-
-                <div class="flex items-center gap-3 mb-6 bg-stone-50 p-3 rounded-lg border border-stone-200">
-                    <div class="w-10 h-10 rounded-full bg-blue-900 text-white flex items-center justify-center font-bold text-sm">
-                        ${reporter.charAt(0)}
-                    </div>
-                    <div>
-                        <div class="text-sm font-bold text-stone-800">${reporter}</div>
-                        <div class="text-xs text-stone-500">인덕대학교 언론부 취재보도국</div>
-                    </div>
-                </div>
-
-                <div class="mb-8 rounded-lg overflow-hidden border border-stone-200 shadow-inner">
-                    <img src="${coverImage}" alt="기사 대표 이미지" class="w-full max-h-[380px] object-cover">
-                </div>
-
-                <div class="article-reader-content">
-                    ${content}
-                </div>
-
-                <div class="mt-8 pt-6 border-t border-stone-200 flex flex-wrap gap-2">
-                    ${tags.map(tag => `<span class="text-xs bg-stone-100 text-stone-600 px-2.5 py-1 rounded-full font-sans">#${tag}</span>`).join("")}
-                </div>
+            <div class="preview-sheet">
+                <article class="reader-article">
+                    <header class="reader-head">
+                        <div class="kicker" style="margin-bottom:14px">${category}</div>
+                        <h1 class="reader-title">${title}</h1>
+                        ${subtitle ? `<p class="reader-subtitle">${subtitle}</p>` : ''}
+                        <div class="byline">
+                            <div class="avatar">${reporter.charAt(0)}</div>
+                            <div class="byline-text">
+                                <span class="byline-name">${reporter}</span>
+                                <span class="byline-meta">${date} 발행, 읽는 데 ${readTime}</span>
+                            </div>
+                        </div>
+                    </header>
+                    <figure class="reader-figure"><img src="${coverImage}" alt=""></figure>
+                    <div class="article-reader-content">${content}</div>
+                    <div class="reader-tags">${tags.map(tag => `<span>#${tag}</span>`).join("")}</div>
+                </article>
             </div>
         `;
     }
@@ -479,31 +578,25 @@ class MagazineEditor {
         if (!listContainer) return;
 
         listContainer.innerHTML = this.articles.map(article => `
-            <div class="bg-white border border-stone-200 rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:shadow-md transition">
-                <div class="flex items-center gap-4 flex-1 min-w-0">
-                    <img src="${article.coverImage}" class="w-20 h-16 object-cover rounded border border-stone-200 flex-shrink-0" alt="">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="text-xs px-2 py-0.5 rounded font-bold ${article.isCover ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-stone-100 text-stone-700'}">
-                                ${article.isCover ? '⭐ 커버 기사' : article.category}
-                            </span>
-                            <span class="text-xs text-stone-400 font-sans">${article.date}</span>
-                        </div>
-                        <h4 class="font-serif-kr font-bold text-stone-900 truncate text-base">${article.title}</h4>
-                        <p class="text-xs text-stone-500 truncate">${article.reporter} • ${article.subtitle || '부제목 없음'}</p>
+            <div class="manage-item">
+                <img src="${article.coverImage}" alt="">
+                <div style="min-width:0">
+                    <div class="manage-meta">
+                        <span class="${article.isCover ? 'tag-cover' : ''}">${article.isCover ? '표지 기사' : article.category}</span>
+                        <span>${article.date}</span>
+                        ${(() => {
+                            const st = this.articleStatus(article);
+                            const label = { site: "사이트에 실림", edited: "고친 내용 · 내보내기 필요", local: "이 브라우저에만 저장" }[st];
+                            return `<span class="pub pub-${st}">${label}</span>`;
+                        })()}
                     </div>
+                    <h4 class="manage-title">${article.title}</h4>
+                    <p class="manage-sub">${article.reporter}</p>
                 </div>
-                
-                <div class="flex items-center gap-2 flex-shrink-0 self-end md:self-center">
-                    <button type="button" class="btn-edit-article px-3 py-1.5 text-xs font-semibold bg-blue-50 text-blue-800 hover:bg-blue-100 rounded-md border border-blue-200 transition" data-id="${article.id}">
-                        ✏️ 편집
-                    </button>
-                    <button type="button" class="btn-toggle-cover px-3 py-1.5 text-xs font-semibold ${article.isCover ? 'bg-amber-100 text-amber-800' : 'bg-stone-50 text-stone-600'} hover:bg-amber-50 rounded-md border border-stone-200 transition" data-id="${article.id}">
-                        ${article.isCover ? '★ 커버 해제' : '☆ 커버 지정'}
-                    </button>
-                    <button type="button" class="btn-delete-article px-3 py-1.5 text-xs font-semibold bg-red-50 text-red-700 hover:bg-red-100 rounded-md border border-red-200 transition" data-id="${article.id}">
-                        🗑️ 삭제
-                    </button>
+                <div class="manage-actions">
+                    <button type="button" class="btn-edit-article" data-id="${article.id}">고치기</button>
+                    <button type="button" class="btn-toggle-cover${article.isCover ? ' on' : ''}" data-id="${article.id}">${article.isCover ? '표지 해제' : '표지로'}</button>
+                    <button type="button" class="btn-delete-article" data-id="${article.id}">지우기</button>
                 </div>
             </div>
         `).join("");
@@ -539,7 +632,7 @@ class MagazineEditor {
         listContainer.querySelectorAll(".btn-delete-article").forEach(btn => {
             btn.addEventListener("click", () => {
                 const id = btn.getAttribute("data-id");
-                if (confirm("정말로 이 기사를 삭제하시겠습니까? (삭제 후 복구할 수 없습니다)")) {
+                if (confirm("이 기사를 지울까요? 지운 기사는 되살릴 수 없습니다.")) {
                     this.articles = this.articles.filter(a => a.id !== id);
                     this.saveToStorage();
                     this.renderArticlesManagementList();
@@ -570,31 +663,132 @@ class MagazineEditor {
             try {
                 const imported = JSON.parse(e.target.result);
                 if (Array.isArray(imported)) {
-                    if (confirm(`가져온 파일에서 총 ${imported.length}개의 기사를 발견했습니다. 현재 잡지 목록에 덮어쓸까요?`)) {
+                    if (confirm(`파일에 기사 ${imported.length}편이 있습니다. 지금 목록을 이 파일로 바꿀까요?`)) {
                         this.articles = imported;
                         this.saveToStorage();
                         this.renderArticlesManagementList();
                         if (window.magazineApp) window.magazineApp.refreshMagazine();
-                        alert("기사 데이터를 성공적으로 불러왔습니다!");
+                        showToast(`기사 ${imported.length}편을 불러왔습니다.`);
                     }
                 } else {
-                    alert("올바른 기사 데이터 형식이 아닙니다.");
+                    showToast("기사 목록 파일이 아닙니다. 내보내기로 만든 .json 파일을 골라 주세요.");
                 }
             } catch (err) {
-                alert("JSON 파일을 파싱하는 데 실패했습니다.");
+                showToast("파일을 읽지 못했습니다. .json 파일이 손상되지 않았는지 확인해 주세요.");
             }
         };
         reader.readAsText(file);
     }
 
-    // 기본 샘플 기사로 초기화
+    // 이 브라우저에서 쓰거나 고친 내용을 버리고 사이트 원고로 되돌리기
     resetToDefault() {
-        if (confirm("모든 기사를 초기 샘플 데이터로 복원하시겠습니까? (직접 작성한 기사는 사라집니다)")) {
-            this.articles = [...DEFAULT_ARTICLES];
-            this.saveToStorage();
+        if (confirm("이 브라우저에서 쓰거나 고친 기사를 모두 버리고 사이트에 실린 원고로 되돌릴까요?")) {
+            localStorage.removeItem("induk_press_local_v2");
+            this.loadArticles();
             this.renderArticlesManagementList();
             if (window.magazineApp) window.magazineApp.refreshMagazine();
-            alert("초기 샘플 데이터로 복원되었습니다.");
+            showToast("사이트에 실린 원고로 되돌렸습니다.");
         }
+    }
+
+    // ---------- 사이트 파일로 내보내기 ----------
+    // content/articles.js + 직접 첨부한 사진을 images/articles/ 에 담은 ZIP을 만든다
+    async loadZipLib() {
+        if (window.JSZip) return window.JSZip;
+        await new Promise((res, rej) => {
+            const s = document.createElement("script");
+            s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+            s.onload = res;
+            s.onerror = rej;
+            document.head.appendChild(s);
+        });
+        return window.JSZip;
+    }
+
+    buildArticlesFile(articles) {
+        const head = ARTICLES_FILE_HEADER + "\n\n";
+        const clean = articles.map(a => {
+            const { source, ...rest } = a;
+            return rest;
+        });
+        return head + "window.PRESS_ARTICLES = " + JSON.stringify(clean, null, 4) + ";\n";
+    }
+
+    async exportSitePackage() {
+        const btn = document.getElementById("export-site-btn");
+        if (btn) { btn.disabled = true; btn.textContent = "파일 만드는 중…"; }
+        try {
+            const files = [];   // { path, base64 }
+            const used = new Set();
+            const fileName = (id, n, mime) => {
+                const ext = (mime.split("/")[1] || "jpg").replace("jpeg", "jpg");
+                let name = `${String(id).replace(/[^a-zA-Z0-9_-]/g, "")}-${n}.${ext}`;
+                while (used.has(name)) name = name.replace(/(\.[a-z]+)$/, "x$1");
+                used.add(name);
+                return name;
+            };
+            const extract = (dataUrl, id, n) => {
+                const m = /^data:(image\/[a-zA-Z+]+);base64,(.+)$/.exec(dataUrl);
+                if (!m) return dataUrl;
+                const name = fileName(id, n, m[1]);
+                files.push({ path: `images/articles/${name}`, base64: m[2] });
+                return `images/articles/${name}`;
+            };
+
+            const out = this.articles.map(a => {
+                const copy = { ...a };
+                let n = 1;
+                if (copy.coverImage && copy.coverImage.startsWith("data:")) copy.coverImage = extract(copy.coverImage, copy.id, "cover");
+                if (copy.content) {
+                    copy.content = copy.content.replace(/src="(data:image\/[^"]+)"/g, (_, d) => `src="${extract(d, copy.id, n++)}"`);
+                }
+                return copy;
+            });
+
+            const articlesJs = this.buildArticlesFile(out);
+            const guide = [
+                "INDUK PRESS 사이트 반영 방법",
+                "",
+                "1. 이 ZIP의 압축을 풉니다.",
+                "2. 안에 있는 content 폴더와 images 폴더를 H2 폴더에 그대로 덮어씁니다.",
+                "   (content/articles.js 가 바뀌고, 첨부한 사진이 images/articles/ 에 들어갑니다)",
+                "3. GitHub Desktop에서 커밋하고 Push 하면 누구에게나 보입니다.",
+                "",
+                `기사 ${out.length}편, 사진 ${files.length}장`,
+            ].join("\r\n");
+
+            let JSZip = null;
+            try { JSZip = await this.loadZipLib(); } catch (err) { JSZip = null; }
+
+            const stamp = new Date().toISOString().slice(0, 10);
+            if (JSZip) {
+                const zip = new JSZip();
+                zip.file("content/articles.js", articlesJs);
+                files.forEach(f => zip.file(f.path, f.base64, { base64: true }));
+                zip.file("반영 방법.txt", guide);
+                const blob = await zip.generateAsync({ type: "blob" });
+                this.download(blob, `induk-press-기사-${stamp}.zip`);
+                showToast(`기사 ${out.length}편과 사진 ${files.length}장을 ZIP으로 내보냈습니다.`);
+            } else {
+                // 인터넷이 없어 ZIP 도구를 못 불러오면 사진을 품은 articles.js 하나로 내보낸다
+                const inline = this.buildArticlesFile(this.articles);
+                this.download(new Blob([inline], { type: "text/javascript" }), "articles.js");
+                showToast("ZIP 도구를 불러오지 못해 articles.js 한 파일로 내보냈습니다. content 폴더에 넣어 주세요.");
+            }
+        } catch (err) {
+            console.error(err);
+            showToast("내보내기에 실패했습니다. 잠시 뒤 다시 시도해 주세요.");
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = "사이트 파일로 내보내기"; }
+        }
+    }
+
+    download(blob, name) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
     }
 }
