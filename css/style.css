@@ -501,7 +501,11 @@ a { color: inherit; }
 .book-spread { position: absolute; left: 50%; top: 50%; display: flex; transform-origin: center; perspective: 2600px; }
 .book-slot { position: relative; width: 50%; height: 100%; }
 .book-spread.is-single .book-slot { width: 100%; }
-.book-slot .bp { box-shadow: 0 30px 60px -25px rgba(0,0,0,.75); }
+.book-slot .bp, .book-slot .pg { box-shadow: 0 30px 60px -25px rgba(0,0,0,.75); }
+.book-spread:not(.is-single) .book-slot.left .pg::after,
+.book-spread:not(.is-single) .book-slot.right .pg::after { content: ""; position: absolute; top: 0; bottom: 0; width: 9%; pointer-events: none; z-index: 5; }
+.book-spread:not(.is-single) .book-slot.left .pg::after { right: 0; background: linear-gradient(270deg, rgba(0,0,0,.14), transparent); }
+.book-spread:not(.is-single) .book-slot.right .pg::after { left: 0; background: linear-gradient(90deg, rgba(0,0,0,.16), transparent); }
 .book-spread:not(.is-single) .book-slot.left .bp::after,
 .book-spread:not(.is-single) .book-slot.right .bp::after { content: ""; position: absolute; top: 0; bottom: 0; width: 9%; pointer-events: none; z-index: 5; }
 .book-spread:not(.is-single) .book-slot.left .bp::after { right: 0; background: linear-gradient(270deg, rgba(0,0,0,.14), transparent); }
@@ -894,5 +898,6 @@ a { color: inherit; }
     body.print-book > *:not(#book-print) { display: none !important; }
     body.print-book #book-print { display: block !important; }
     body.print-book #book-print .bp { break-after: page; page-break-after: always; box-shadow: none; }
-    body.print-book #book-print .bp:last-child { break-after: auto; page-break-after: auto; }
+    body.print-book #book-print .bp:last-child, body.print-book #book-print .pg:last-child { break-after: auto; page-break-after: auto; }
+    body.print-book #book-print .pg { box-shadow: none; }
 }

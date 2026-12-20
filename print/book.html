@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<base href="../">
+<title>INDUK PRESS 2026 연말호 — 편집본 내지 미리보기 (2~32쪽)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="print/book.css">
+</head>
+<body class="pb-preview">
+<!-- 표지(1쪽)는 홈페이지의 '책으로 엮기'가 만든 표지를 씁니다. 전체 책 PDF는 홈페이지 [책 펼쳐 보기] → [PDF로 저장]에서 만드세요. -->
+<div id="pages"></div>
+<script src="print/pages.js"></script>
+<script>
+  document.getElementById("pages").innerHTML = PRESS_BOOK_EDITION.pages.join("");
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
+    PRESS_BOOK_EDITION.fit(document);
+    document.body.dataset.ready = "1";
+  });
+</script>
+</body>
+</html>

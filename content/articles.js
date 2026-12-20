@@ -125,22 +125,22 @@ window.PRESS_ARTICLES = [
     },
     {
         id: "yeonji-festival-2026",
-        coverLine: "낮엔 체전, 밤엔 월하연회",
+        coverLine: "IDU ARENA와 월하연회",
         isCover: false,
         category: "축제·행사",
         categoryEn: "FESTIVAL",
-        title: "낮에는 함성, 밤에는 달빛, 2026 연지축제",
-        subtitle: "'IDU ARENA'를 달군 체전부터 본관 위로 떠오른 '月下宴會' 월하연회까지, 사흘간의 축제",
+        title: "함성의 아레나, 달빛의 연회 — IDU ARENA와 월하연회",
+        subtitle: "체육부가 만든 'IDU ARENA'와 기획부가 만든 '月下宴會' 월하연회, 서로 다른 시간에 열린 2026년의 두 대표 행사",
         reporter: "총학생회 언론부",
         date: "2026.05.06",
         readTime: "4분",
         tags: ["연지축제", "월하연회", "연지체전", "IDU ARENA"],
         coverImage: "images/articles/yeonji-1.jpg",
-        summary: "5월 6일부터 8일까지 사흘 동안 낮에는 체전, 밤에는 월하연회로 이어진 2026 연지축제를 기록했다.",
-        content: `<p class="lead-paragraph">5월 6일부터 8일까지 사흘 동안 인덕대학교가 축제의 한복판에 섰다. 낮에는 운동장이 'IDU ARENA'가 되어 체전의 함성이 울렸고, 해가 지면 본관 위로 '月下宴會(월하연회)', 달빛 아래 연회라는 글자가 떠올랐다. 2026 연지축제다.</p>
+        summary: "체육부의 IDU ARENA와 기획부의 월하연회, 서로 다른 시간에 열린 2026년 두 대표 행사를 기록했다.",
+        content: `<p class="lead-paragraph">2026년 인덕대학교에는 두 개의 대표 행사가 있었다. 체육부가 만든 'IDU ARENA'는 운동장을 함성으로 채웠고, 기획부가 만든 '月下宴會(월하연회)'는 본관 위로 달빛 아래 연회라는 글자를 띄웠다. 서로 다른 시간, 서로 다른 얼굴로 열린 두 행사를 차례로 싣는다.</p>
 
-<h3 class="article-subheading">낮, IDU ARENA</h3>
-<p>운동장을 내려다보는 건물 위로 대형 현수막이 걸렸고, 운동장 둘레로 학과별 천막이 빼곡하게 들어섰다. 가장 먼저 눈길을 끈 것은 운동장 한가운데 놓인 초록색 에어 바와 그 위를 넘나드는 대형 배구공이었다. 사람 키보다 큰 공이 하늘로 솟구칠 때마다 양편에 선 학생들이 손을 뻗었고, 공이 떨어지는 쪽에서는 환호와 탄식이 동시에 터졌다.</p>
+<h3 class="article-subheading">IDU ARENA — 체육부</h3>
+<p>5월 6일부터 8일까지 열린 IDU ARENA. 운동장을 내려다보는 건물 위로 대형 현수막이 걸렸고, 운동장 둘레로 학과별 천막이 빼곡하게 들어섰다. 가장 먼저 눈길을 끈 것은 운동장 한가운데 놓인 초록색 에어 바와 그 위를 넘나드는 대형 배구공이었다. 사람 키보다 큰 공이 하늘로 솟구칠 때마다 양편에 선 학생들이 손을 뻗었고, 공이 떨어지는 쪽에서는 환호와 탄식이 동시에 터졌다.</p>
 
 <figure class="photo-full"><img src="images/articles/yeonji-6.jpg" alt="IDU ARENA 현수막 아래 운동장을 가득 메운 학생들"><figcaption>'IDU ARENA' 현수막 아래 운동장을 가득 메운 학생들</figcaption></figure>
 
@@ -160,8 +160,8 @@ window.PRESS_ARTICLES = [
     <figure><img src="images/articles/yeonji-5.jpg" alt="에어 슬라이드와 물놀이 시설"><figcaption>교정 한편에 마련된 에어 슬라이드</figcaption></figure>
 </div>
 
-<h3 class="article-subheading">밤, 월하연회(月下宴會)</h3>
-<p>해가 지고 캠퍼스에 어둠이 내려앉자 축제는 또 다른 얼굴을 드러냈다. 본관 외벽에 '인덕대학교 月下宴會' 글자가 떠올랐고, 영상과 조명이 낯익은 캠퍼스를 전혀 다른 공간으로 바꿔 놓았다. 낮 동안 운동장을 뛰어다닌 학우들은 하나둘 교정으로 모여들었다.</p>
+<h3 class="article-subheading">월하연회(月下宴會) — 기획부</h3>
+<p>기획부가 준비한 월하연회는 어둠이 내려앉은 캠퍼스에서 펼쳐졌다. 본관 외벽에 '인덕대학교 月下宴會' 글자가 떠올랐고, 영상과 조명이 낯익은 캠퍼스를 전혀 다른 공간으로 바꿔 놓았다. 학우들은 하나둘 교정으로 모여들었다.</p>
 
 <figure class="photo-full"><img src="images/pr-desk-1.jpg" alt="본관 외벽에 투사된 월하연회 글자"><figcaption>본관 위로 떠오른 '인덕대학교 月下宴會'</figcaption></figure>
 
@@ -174,7 +174,7 @@ window.PRESS_ARTICLES = [
     <figure><img src="images/articles/moon-5.jpg" alt="벤치에 앉아 음식을 나누는 학우들"><figcaption>벤치에 둘러앉아 나누는 저녁</figcaption></figure>
 </div>
 
-<p>사흘 동안 같은 운동장에서 함께 뛰고, 같은 달빛 아래 함께 웃은 시간은 학과와 학번을 넘어 인덕 공동체를 하나로 묶었다. 총학생회 언론부는 낮과 밤을 오가며 연지축제의 장면을 기록했다.</p>`
+<p>운동장에서 함께 뛴 IDU ARENA와 달빛 아래 함께 웃은 월하연회는 학과와 학번을 넘어 인덕 공동체를 하나로 묶었다. 총학생회 언론부는 두 대표 행사의 현장을 모두 기록했다.</p>`
     },
     {
         id: "did-you-taco-2026",

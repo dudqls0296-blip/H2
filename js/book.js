@@ -4,7 +4,7 @@
  * 한 권의 책으로 자동 조판하고, 페이지를 넘겨 읽거나 PDF로 저장한다.
  */
 
-const DEFAULT_BOOK_LETTER = `2월의 운동장에서 2026학번 신입생을 맞으며 시작한 한 해가 어느덧 끝자락에 닿았습니다. 그 사이 우리 대학은 제10대 총장을 새로 모셨고, 5월 연지축제 사흘 동안은 낮에는 체전의 함성이, 밤에는 월하연회의 달빛이 캠퍼스를 채웠습니다.
+const DEFAULT_BOOK_LETTER = `2월의 운동장에서 2026학번 신입생을 맞으며 시작한 한 해가 어느덧 끝자락에 닿았습니다. 그 사이 우리 대학은 제10대 총장을 새로 모셨고, 체육부가 만든 'IDU ARENA'는 운동장을 함성으로, 기획부가 만든 '월하연회'는 캠퍼스를 달빛 아래 축제로 채웠습니다.
 
 총학생회 언론부는 그 모든 현장에 카메라를 들고 서 있었습니다. 학과마다 준비한 작은 행사부터 양주의 고구마밭에서 흘린 땀까지, 한 장 한 장의 사진과 기록이 모여 이 책이 되었습니다. 기꺼이 렌즈 앞에 서 주고 자료를 보내 준 학우 여러분과 각 학과 학생회에 감사드립니다.
 
@@ -47,11 +47,12 @@ class BookBuilder {
             coverImage: "images/articles/cover-2026.jpg",
             coverTitle: "모두가 같은 곳을 바라본 한 해",
             coverDek: "입학식의 첫 줄부터 연지축제의 함성, 고구마밭의 땀방울까지. 2026년 인덕의 현장을 한 권에 담았습니다.",
-            coverStyle: "magazine",
+            coverStyle: "editorial",
             letter: DEFAULT_BOOK_LETTER,
             signer: "인덕대학교 총학생회 언론부장 김영빈",
             order: [],
-            excluded: []
+            excluded: [],
+            edition: "designed"   // designed = 편집본(디자인 완성본, print/pages.js) · auto = 자동 조판
         };
     }
 
@@ -64,7 +65,9 @@ class BookBuilder {
                 const d = this.defaults();
                 Object.assign(merged, { size: d.size, theme: d.theme, groupParts: true, order: [], excluded: [], coverId: "", coverImage: d.coverImage, coverTitle: d.coverTitle, coverDek: d.coverDek, coverStyle: d.coverStyle, letter: d.letter });
             }
-            merged.v = 6;
+            // v7: 표지 기본값을 새 '에디토리얼' 표지로
+            if (s && (s.v || 0) < 10) merged.coverStyle = "editorial";
+            merged.v = 10;
             return merged;
         } catch (e) {
             return this.defaults();
@@ -97,10 +100,16 @@ class BookBuilder {
         return String(str ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     }
 
+    // 편집본(디자인 완성본)을 쓰는지: print/pages.js 가 있고 설정이 '자동 조판'이 아닐 때
+    designed() {
+        return this.settings.edition !== "auto" && !!(window.PRESS_BOOK_EDITION && window.PRESS_BOOK_EDITION.pages);
+    }
+
     // print=true 이면 인쇄소용 재단 여백(3mm)을 포함한 크기
     pageVars(print = false) {
-        const [w, h] = this.sizes[this.settings.size] || this.sizes.B5;
-        const bleed = print && this.settings.bleed ? 3 : 0;
+        const ed = this.designed();
+        const [w, h] = ed ? this.sizes.B5 : (this.sizes[this.settings.size] || this.sizes.B5);
+        const bleed = print && this.settings.bleed && !ed ? 3 : 0;
         return {
             w: w + bleed * 2, h: h + bleed * 2, trimW: w, trimH: h, bleed,
             style: `--pw:${w}mm;--ph:${h}mm;--s:${(w / 148).toFixed(4)};--bleed:${bleed}mm`
@@ -164,6 +173,21 @@ class BookBuilder {
 
         // 1. 앞표지
         this.pages.push(this.renderCover(cover, included));
+
+        // 편집본: 2쪽부터는 print/pages.js 의 디자인 완성본을 그대로 싣는다
+        if (this.designed()) {
+            const ed = window.PRESS_BOOK_EDITION;
+            ed.pages.forEach(html => {
+                const pg = this.mountPage(html);
+                if (pg && pg.classList.contains("op") && ed.fit) ed.fit(this.measure);
+                this.pages.push(pg ? pg.outerHTML : html);
+            });
+            this.measure.innerHTML = "";
+            this.toc = included.map(article => ({ article, page: 0, part: article.category }));
+            this.makeSpreads();
+            this.dirty = false;
+            return this.pages;
+        }
 
         // 2. 발간사
         const letterBlocks = s.letter.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean)
@@ -430,7 +454,12 @@ class BookBuilder {
     }
 
     renderCover(cover, included) {
-        const style = this.settings.coverStyle || "crimson";
+        const style = this.settings.coverStyle || "editorial";
+        const b5 = this.designed() || this.settings.size === "B5";
+        if (style === "burgundy" && b5) return this.renderCoverBurgundy(included);
+        if (style === "frame" && b5) return this.renderCoverBurgundyFrame(included);
+        if (style === "luxe" && b5) return this.renderCoverLuxe(included);
+        if (style === "editorial" && b5) return this.renderCoverEditorial(included);
         if (style === "vertical") return this.renderCoverVertical(included);
         if (style === "mosaic") return this.renderCoverMosaic(included);
         if (style === "classic") return this.renderCoverClassic(included);
@@ -487,6 +516,128 @@ class BookBuilder {
             "images/articles/cover-2026.jpg": { src: "images/articles/cover-2026-ball.png", left: 24.2297, top: 0, width: 35.761, ratio: 2142 / 3024 }
         };
         return cut[img] || null;
+    }
+
+    // 버건디 표지 v5 — 잡지 표지의 기본 문법(제호는 맨 위, 주인공이 제호 끝을 살짝 가림, 커버라인 3단계 위계, 바코드)
+    //   하늘을 위로 30mm 확장한 보정본(cover-2026-sky.jpg)과 윗부분을 복원한 공(cover-2026-ball-full.png)을 쓴다 — print/cover_sky.py
+    renderCoverBurgundy(included) {
+        const s = this.settings;
+        const toPrint = (u) => (this.designed() && /^images\/(?!print\/)/.test(u || "")) ? u.replace(/^images\//, "images/print/") : u;
+        const raw = s.coverImage || (included[0] && included[0].coverImage) || "";
+        const sky = raw === "images/articles/cover-2026.jpg";
+        const img = sky ? "images/print/articles/cover-2026-sky.jpg" : toPrint(raw);
+        const pagesById = (window.PRESS_BOOK_EDITION && this.designed() && window.PRESS_BOOK_EDITION.articlePages) || {};
+        const pg = (id) => pagesById[id] ? String(pagesById[id]).padStart(2, "0") : "—";
+        const picks = [["yeonji-festival-2026", "IDU ARENA<br>× 월하연회", "체육부와 기획부의<br>두 대표 행사"], ["mechatronics-squid-game-2026", "메징어게임", "운동장 위<br>오징어게임"], ["farm-volunteer-2026", "농촌일손돕기", "양주에서 보낸<br>1박 2일"]]
+            .filter(([id]) => included.some(a => a.id === id));
+        const t4 = String(s.coverTitle || "").replace(/\s*(같은 곳을)\s*/, "<br>$1<br>").replace(/\s+(한 해)$/, "<br>$1");
+        return `
+            <section class="pg r cover-bg cvx" data-page="1">
+                ${img ? `<img class="cvx-photo" src="${this.esc(img)}" alt="">` : ""}
+                <svg class="cvx-mast" viewBox="0 0 162 28" preserveAspectRatio="none" aria-label="${this.esc(s.title)}"><text x="0" y="25.5" textLength="162" lengthAdjust="spacingAndGlyphs">INDUK PRESS</text></svg>
+                ${sky ? `<img class="cvx-ball" src="images/print/articles/cover-2026-ball-full.png" alt="">` : ""}
+                <div class="cvx-date l">N° 2026<br>Annual Issue</div>
+                <div class="cvx-date r">Winter 2026<br>인덕대학교 총학생회 언론부</div>
+                <div class="cvx-lines">${picks.map(([id, t, d]) => `<div class="cvx-line"><i>${pg(id)}</i><b>${t}</b><span>${d}</span></div>`).join("")}</div>
+                <div class="cvx-main"><span>Special Issue · 2026 인덕의 기록</span><h2>${this.esc(t4).replace(/&lt;br&gt;/g, "<br>")}</h2><em>The year we all looked up.</em></div>
+                <img class="cvx-logo" src="assets/induk-logo-white.svg" alt="인덕대학교">
+                <div class="cvx-code"><div class="t"><b>비매품</b><span>Vol.26</span></div><svg class="cvx-bars" viewBox="0 0 39.90 11" preserveAspectRatio="none"><rect x="0.00" y="0" width="0.42" height="11"/><rect x="0.84" y="0" width="0.42" height="11"/><rect x="1.68" y="0" width="0.42" height="11"/><rect x="3.36" y="0" width="0.42" height="11"/><rect x="4.20" y="0" width="1.26" height="11"/><rect x="5.88" y="0" width="0.42" height="11"/><rect x="7.56" y="0" width="0.42" height="11"/><rect x="9.24" y="0" width="0.42" height="11"/><rect x="10.08" y="0" width="0.42" height="11"/><rect x="10.92" y="0" width="0.42" height="11"/><rect x="11.76" y="0" width="1.26" height="11"/><rect x="14.28" y="0" width="0.84" height="11"/><rect x="15.54" y="0" width="0.42" height="11"/><rect x="16.38" y="0" width="0.84" height="11"/><rect x="17.64" y="0" width="0.42" height="11"/><rect x="18.48" y="0" width="1.26" height="11"/><rect x="20.58" y="0" width="0.84" height="11"/><rect x="22.68" y="0" width="1.26" height="11"/><rect x="24.36" y="0" width="0.42" height="11"/><rect x="25.62" y="0" width="0.42" height="11"/><rect x="27.30" y="0" width="1.26" height="11"/><rect x="28.98" y="0" width="0.42" height="11"/><rect x="29.82" y="0" width="0.42" height="11"/><rect x="30.66" y="0" width="0.42" height="11"/><rect x="31.50" y="0" width="1.26" height="11"/><rect x="33.18" y="0" width="0.84" height="11"/><rect x="34.44" y="0" width="0.84" height="11"/><rect x="35.70" y="0" width="1.26" height="11"/><rect x="37.38" y="0" width="1.26" height="11"/><rect x="39.06" y="0" width="0.42" height="11"/></svg><div class="n">2026 · 1220</div></div>
+            </section>`;
+    }
+
+    // 버건디 액자형 표지(초기안) — 어두운 학교 버건디 바탕, 두 줄 제호(바른체+이탤릭), 오른쪽·아래로 흘러나간 사진, 공이 제호에 닿음 (B5 전용)
+    renderCoverBurgundyFrame(included) {
+        const s = this.settings;
+        const toPrint = (u) => (this.designed() && /^images\/(?!print\/)/.test(u || "")) ? u.replace(/^images\//, "images/print/") : u;
+        const raw = s.coverImage || (included[0] && included[0].coverImage) || "";
+        const img = toPrint(raw);
+        const cut0 = this.coverCutout(raw);
+        // 사진 너비 124mm(x 58mm~판 오른쪽 끝), 사진 맨 위 86mm, 액자는 112mm부터 → 공 위쪽이 액자 밖으로 솟아 'Press'에 닿는다
+        const fx = 58, fw = 124, imgTop = 95, frameTop = 121;
+        const cutStyle = cut0 ? `left:${fx + fw * cut0.left / 100}mm;top:${imgTop + fw * 1.412 * cut0.top / 100}mm;width:${fw * cut0.width / 100}mm` : "";
+        const title = String(s.coverTitle || "").replace(/\s*(같은 곳을)\s*/, "<br>$1<br>").replace(/\s+(한 해)$/, "<br>$1");
+        const pagesById = (window.PRESS_BOOK_EDITION && this.designed() && window.PRESS_BOOK_EDITION.articlePages) || {};
+        const picks = [["yeonji-festival-2026", "IDU ARENA · 월하연회"], ["mechatronics-squid-game-2026", "메징어게임"], ["farm-volunteer-2026", "농촌일손돕기"]]
+            .filter(([id]) => included.some(a => a.id === id));
+        return `
+            <section class="pg r cover-bg" data-page="1">
+                <div class="cb-top"><span>N° 2026 — Annual Issue</span><span>인덕대학교 총학생회 언론부</span><span>${this.esc(s.issue)}</span></div>
+                <svg class="cb-m1" viewBox="0 0 122 46" preserveAspectRatio="none" aria-hidden="true"><text x="0" y="40" textLength="122" lengthAdjust="spacingAndGlyphs">Induk</text></svg>
+                <svg class="cb-m2" viewBox="0 0 112 46" preserveAspectRatio="none" aria-label="${this.esc(s.title)}"><text x="112" y="40" text-anchor="end" textLength="112" lengthAdjust="spacingAndGlyphs">Press</text></svg>
+                <div class="cb-photo" style="left:${fx}mm;top:${frameTop}mm">${img ? `<img src="${this.esc(img)}" alt="" style="top:${imgTop - frameTop}mm;width:${fw}mm">` : ""}</div>
+                <div class="cb-rule" style="left:${fx - 3}mm;top:${frameTop}mm"></div>
+                ${cut0 ? `<img class="cb-cut" src="${this.esc(toPrint(cut0.src))}" alt="" style="${cutStyle}">` : ""}
+                <div class="cb-side">
+                    <div class="cb-yr">’26</div>
+                    <div class="cb-tag">Annual Issue<br>Winter 2026</div>
+                    <ul>${picks.map(([id, t]) => `<li><b>${pagesById[id] ? "p." + String(pagesById[id]).padStart(2, "0") : "—"}</b>${this.esc(t)}</li>`).join("")}</ul>
+                    <h2>${this.esc(title).replace(/&lt;br&gt;/g, "<br>")}</h2>
+                    <img class="cb-logo" src="assets/induk-logo-white.svg" alt="인덕대학교">
+                </div>
+            </section>`;
+    }
+
+    // 하이엔드 표지 — 전면 사진(필름 톤) · 세리프 제호 뒤로 지나가는 배구공 · 하단 헤드라인 (B5 전용)
+    renderCoverLuxe(included) {
+        const s = this.settings;
+        // 편집본이면 보정본 사진(images/print/)을 쓴다 — print/grade_images.py 로 생성
+        const toPrint = (u) => (this.designed() && /^images\/(?!print\/)/.test(u || "")) ? u.replace(/^images\//, "images/print/") : u;
+        const img = toPrint(s.coverImage || (included[0] && included[0].coverImage) || "");
+        const cut0 = this.coverCutout(s.coverImage || (included[0] && included[0].coverImage) || "");
+        const cut = cut0 ? Object.assign({}, cut0, { src: toPrint(cut0.src) }) : null;
+        const title = String(s.coverTitle || "").replace(/\s+(바라본)/, "<br>$1");
+        return `
+            <section class="pg r cover-lux" data-page="1">
+                ${img ? `<img class="cl-photo" src="${this.esc(img)}" alt="">` : ""}
+                <div class="cl-vig"></div>
+                <div class="cl-top"><span>N° 2026 — Annual Issue</span><span>인덕대학교 총학생회 언론부</span><span>${this.esc(s.issue)}</span></div>
+                <svg class="cl-mast" viewBox="0 0 164 44" preserveAspectRatio="none" aria-label="${this.esc(s.title)}"><text x="0" y="40" textLength="164" lengthAdjust="spacingAndGlyphs">Induk Press</text></svg>
+                ${cut ? `<img class="cl-cut" src="${this.esc(cut.src)}" alt="" style="left:${cut.left}%;top:${cut.top}%;width:${cut.width}%">` : ""}
+                <div class="cl-sub"><em>The Annual Magazine of Induk University</em><span>Winter 2026</span></div>
+                <div class="cl-bot">
+                    <div><div class="cl-kick">2026 인덕의 기록</div><h2>${this.esc(title).replace(/&lt;br&gt;/g, "<br>")}</h2></div>
+                    <div class="cl-meta"><img src="assets/induk-logo-white.svg" alt="인덕대학교">${included.length} Stories · ${this.designed() ? window.PRESS_BOOK_EDITION.pages.length + 1 : ""} Pages<br>비매품</div>
+                </div>
+            </section>`;
+    }
+
+    // 2026 에디토리얼 표지 — 크림슨 바탕, 사진 액자 밖으로 튀어나온 배구공이 제호를 가린다 (B5 전용)
+    renderCoverEditorial(included) {
+        const s = this.settings;
+        const toPrint = (u) => (this.designed() && /^images\/(?!print\/)/.test(u || "")) ? u.replace(/^images\//, "images/print/") : u;
+        const raw = s.coverImage || (included[0] && included[0].coverImage) || "";
+        const img = toPrint(raw);
+        const cut0 = this.coverCutout(raw);
+        // 편집본이면 윗부분까지 복원한 공(print/cover_sky.py)을 쓴다 — 잘린 공 윗면이 보이지 않게
+        const fullBall = this.designed() && raw === "images/articles/cover-2026.jpg";
+        const cut = cut0 ? Object.assign({}, cut0, { src: fullBall ? "images/print/articles/cover-2026-ball-full.png" : toPrint(cut0.src) }) : null;
+        const pagesById = (window.PRESS_BOOK_EDITION && this.designed() && window.PRESS_BOOK_EDITION.articlePages) || {};
+        const picks = ["yeonji-festival-2026", "president-inauguration-2026", "mechatronics-squid-game-2026", "farm-volunteer-2026"]
+            .map(id => included.find(a => a.id === id)).filter(Boolean);
+        const lines = (picks.length >= 3 ? picks : this.coverLines(included, 4)).slice(0, 4).filter(a => a.id !== "president-inauguration-2026").slice(0, 3);
+        // 사진은 액자 너비(162mm)에 맞추고 위쪽 44mm를 잘라 낸다 → 공(이미지 맨 위)은 액자 밖, 제호 위로 올라온다
+        // 공 윗변이 제호 글자 밑동에만 살짝 닿게(글자가 묻히지 않게) 사진 맨 위를 40mm에 둔다
+        // 액자 폭 130mm(가운데) → 사진 아래쪽(사람들 발끝)까지 잘리지 않고, 위쪽 하늘만 액자 밖으로 밀려나며 공이 솟는다
+        const fx = 26, fw = 130, top = 40, frameTop = 72, frameH = top + fw * 2600 / 1841 - frameTop, capMm = fullBall ? fw * cut0.width / 100 / 766 * 62 : 0;
+        const imgStyle = `position:absolute;left:0;top:${top - frameTop}mm;width:${fw}mm;height:auto`;
+        const cutStyle = cut ? `position:absolute;left:${fx + fw * cut.left / 100}mm;top:${(top - capMm).toFixed(2)}mm;width:${fw * cut.width / 100}mm;height:auto;z-index:3` : "";
+        const count = this.designed() ? `${window.PRESS_BOOK_EDITION.pages.length + 1} Pages · ${included.length} Stories` : `${included.length} Stories`;
+        return `
+            <section class="pg r cover-ed" data-page="1">
+                <div class="ce-top"><span>Annual Issue — ${this.esc(s.vol.replace(/^VOL\.?\s*/i, ""))}</span><span>인덕대학교 총학생회 언론부</span><span>${this.esc(s.issue)} · 비매품</span></div>
+                <svg class="ce-mast" viewBox="0 0 162 26" preserveAspectRatio="none" aria-label="${this.esc(s.title)}"><text x="0" y="23.2" textLength="162" lengthAdjust="spacingAndGlyphs">${this.esc(s.title)}</text></svg>
+                <div class="ce-sub"><span>No. 2026</span><em>The Annual Magazine of Induk University</em></div>
+                <div class="ce-frame" style="left:${fx}mm;width:${fw}mm;top:${frameTop}mm;height:${frameH.toFixed(2)}mm">${img ? `<img src="${this.esc(img)}" alt="" style="${imgStyle}">` : ""}
+                    <ul class="ce-lines">${lines.map(a => `<li><b>${pagesById[a.id] ? "p." + String(pagesById[a.id]).padStart(2, "0") : this.esc((a.categoryEn || "").slice(0, 4))}</b>${this.esc(a.coverLine || a.title)}</li>`).join("")}</ul>
+                    <div class="ce-yr">’26</div>
+                </div>
+                ${cut ? `<img class="ce-cut" src="${this.esc(cut.src)}" alt="" style="${cutStyle}">` : ""}
+                <div class="x-sticker" style="right:9mm;top:64mm;z-index:4"><em>${this.esc(count.split(" · ")[0])}</em><span>${this.esc(count.split(" · ")[1] || "")}</span></div>
+                <div class="ce-foot">
+                    <div class="ce-head"><span>2026 인덕의 기록</span><h2>${this.esc(s.coverTitle || "")}</h2></div>
+                    <div class="ce-mark"><img src="assets/induk-logo-white.svg" alt="인덕대학교"></div>
+                </div>
+            </section>`;
     }
 
     renderCoverMagazine(included) {
@@ -1018,6 +1169,7 @@ class BookBuilder {
         set("bk-theme", s.theme);
         set("bk-date", s.date);
         set("bk-size", s.size);
+        set("bk-edition", this.designed() ? "designed" : "auto");
         set("bk-cover-style", s.coverStyle || "magazine");
         set("bk-cover-dek", s.coverDek || "");
         set("bk-letter", s.letter);
@@ -1103,7 +1255,7 @@ class BookBuilder {
         mock.innerHTML = `<div class="bm-scale" style="${vars.style};width:${pw}px;height:${ph}px;transform:scale(${scale})">${this.pages[0]}</div>`;
         box.style.aspectRatio = `${vars.w} / ${vars.h}`;
         if (stats) {
-            stats.textContent = `지금 실린 기사 ${this.toc.length}편이 ${this.settings.size} 판형 ${this.pages.length}쪽짜리 책으로 엮입니다.`;
+            stats.textContent = `지금 실린 기사 ${this.toc.length}편이 ${this.designed() ? "B5" : this.settings.size} 판형 ${this.pages.length}쪽짜리 책으로 엮입니다.`;
         }
     }
 
@@ -1201,6 +1353,7 @@ class BookBuilder {
             this.applyChange();
         }));
         on("bk-size", "change", (e) => { this.settings.size = e.target.value; this.applyChange(); });
+        on("bk-edition", "change", (e) => { this.settings.edition = e.target.value; this.applyChange(); });
         on("bk-cover-style", "change", (e) => { this.settings.coverStyle = e.target.value; this.applyChange(); });
         on("bk-bleed", "change", (e) => { this.settings.bleed = e.target.checked; this.saveSettings(); });
         on("bk-parts", "change", (e) => { this.settings.groupParts = e.target.checked; this.applyChange(); });
