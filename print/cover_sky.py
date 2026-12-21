@@ -54,6 +54,7 @@ for y in range(h):
     for ch in range(3):
         f[y, mm, ch] = np.interp(xs[mm], xs[~mm], cv2.GaussianBlur(f[y:y+1, :, ch], (0, 0), 3)[0][~mm])
     f[y, mm] += rng.normal(0, noise_sd, (mm.sum(), 3))
+cv2.imwrite(R + 'print/articles/cover-2026-noball.jpg', np.clip(f, 0, 255).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 92])  # 공을 지운 원본 비율 사진(에디토리얼 표지용)
 rowmean = f[0:160].mean(1)
 slope = (rowmean[:40].mean(0) - rowmean[80:120].mean(0)) / (20 - 100)
 colprof = f[0:60].mean(0)

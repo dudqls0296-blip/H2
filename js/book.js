@@ -606,8 +606,10 @@ class BookBuilder {
         const s = this.settings;
         const toPrint = (u) => (this.designed() && /^images\/(?!print\/)/.test(u || "")) ? u.replace(/^images\//, "images/print/") : u;
         const raw = s.coverImage || (included[0] && included[0].coverImage) || "";
-        const img = toPrint(raw);
         const cut0 = this.coverCutout(raw);
+        const fullBallImg = this.designed() && raw === "images/articles/cover-2026.jpg";
+        // 사진 속 공은 지운 판(cover-2026-noball.jpg)을 깔고, 그 위에 공 하나만 얹는다 — 공이 두 개로 보이지 않게
+        const img = fullBallImg ? "images/print/articles/cover-2026-noball.jpg" : toPrint(raw);
         // 편집본이면 윗부분까지 복원한 공(print/cover_sky.py)을 쓴다 — 잘린 공 윗면이 보이지 않게
         const fullBall = this.designed() && raw === "images/articles/cover-2026.jpg";
         const cut = cut0 ? Object.assign({}, cut0, { src: fullBall ? "images/print/articles/cover-2026-ball-full.png" : toPrint(cut0.src) }) : null;

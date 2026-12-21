@@ -745,3 +745,6 @@
 .pg.brief .bf-t p{margin:2mm 0 0;font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:8.2pt;line-height:1.65;color:#2b2926;word-break:keep-all}
 .pg.brief .bf-t span{display:block;margin-top:2mm;font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:6.4pt;color:#7a746b}
 .pg.brief .br-src{position:absolute;left:0;right:0;bottom:0;margin:0;font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:6.4pt;color:#7a746b;border-top:.2mm solid rgba(20,20,20,.3);padding-top:2mm}
+.pg.brief .br-list.r{top:74mm;bottom:12mm}.pg.brief .br-list.r .bf+.bf{margin-top:3mm}.pg.brief .br-list.r .bf-t p{font-size:7.8pt;line-height:1.55}.pg.brief .br-list.r .bf-n{font-size:40pt}
+.pg .arena-t div,.pg .arena-t p,.pg .arena-t b{text-shadow:0 0 .4mm rgba(0,0,0,.9),0 .4mm 1.4mm rgba(0,0,0,.75),0 0 4mm rgba(0,0,0,.5)}
+.pg.cover-ed.dk .ce-cut{filter:drop-shadow(0 1.6mm 2.2mm rgba(0,0,0,.35))!important}
