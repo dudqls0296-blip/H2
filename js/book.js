@@ -618,24 +618,21 @@ class BookBuilder {
         // 사진은 액자 너비(162mm)에 맞추고 위쪽 44mm를 잘라 낸다 → 공(이미지 맨 위)은 액자 밖, 제호 위로 올라온다
         // 공 윗변이 제호 글자 밑동에만 살짝 닿게(글자가 묻히지 않게) 사진 맨 위를 40mm에 둔다
         // 액자 폭 130mm(가운데) → 사진 아래쪽(사람들 발끝)까지 잘리지 않고, 위쪽 하늘만 액자 밖으로 밀려나며 공이 솟는다
-        const fx = 26, fw = 130, top = 40, frameTop = 72, frameH = top + fw * 2600 / 1841 - frameTop, capMm = fullBall ? fw * cut0.width / 100 / 766 * 62 : 0;
+        const fx = 29, fw = 124, top = 40, frameTop = 72, frameH = top + fw * 2600 / 1841 - frameTop, capMm = fullBall ? fw * cut0.width / 100 / 766 * 62 : 0;
         const imgStyle = `position:absolute;left:0;top:${top - frameTop}mm;width:${fw}mm;height:auto`;
         const cutStyle = cut ? `position:absolute;left:${fx + fw * cut.left / 100}mm;top:${(top - capMm).toFixed(2)}mm;width:${fw * cut.width / 100}mm;height:auto;z-index:3` : "";
         const count = this.designed() ? `${window.PRESS_BOOK_EDITION.pages.length + 1} Pages · ${included.length} Stories` : `${included.length} Stories`;
+        const t2 = String(s.coverTitle || "").replace(/\s+(바라본)/, "<br>$1");
         return `
-            <section class="pg r cover-ed" data-page="1">
-                <div class="ce-top"><span>Annual Issue — ${this.esc(s.vol.replace(/^VOL\.?\s*/i, ""))}</span><span>인덕대학교 총학생회 언론부</span><span>${this.esc(s.issue)} · 비매품</span></div>
+            <section class="pg r cover-ed dk" data-page="1">
+                <div class="ce-top"><img src="assets/induk-logo-white.svg" alt="인덕대학교"><span>${this.esc(s.issue)}</span></div>
                 <svg class="ce-mast" viewBox="0 0 162 26" preserveAspectRatio="none" aria-label="${this.esc(s.title)}"><text x="0" y="23.2" textLength="162" lengthAdjust="spacingAndGlyphs">${this.esc(s.title)}</text></svg>
-                <div class="ce-sub"><span>No. 2026</span><em>The Annual Magazine of Induk University</em></div>
-                <div class="ce-frame" style="left:${fx}mm;width:${fw}mm;top:${frameTop}mm;height:${frameH.toFixed(2)}mm">${img ? `<img src="${this.esc(img)}" alt="" style="${imgStyle}">` : ""}
-                    <ul class="ce-lines">${lines.map(a => `<li><b>${pagesById[a.id] ? "p." + String(pagesById[a.id]).padStart(2, "0") : this.esc((a.categoryEn || "").slice(0, 4))}</b>${this.esc(a.coverLine || a.title)}</li>`).join("")}</ul>
-                    <div class="ce-yr">’26</div>
-                </div>
+                <div class="ce-sub"><span>2026년 겨울</span><em>Annual Magazine of Induk University</em></div>
+                <div class="ce-frame" style="left:${fx}mm;width:${fw}mm;top:${frameTop}mm;height:${frameH.toFixed(2)}mm">${img ? `<img src="${this.esc(img)}" alt="" style="${imgStyle}">` : ""}</div>
                 ${cut ? `<img class="ce-cut" src="${this.esc(cut.src)}" alt="" style="${cutStyle}">` : ""}
-                <div class="x-sticker" style="right:9mm;top:64mm;z-index:4"><em>${this.esc(count.split(" · ")[0])}</em><span>${this.esc(count.split(" · ")[1] || "")}</span></div>
                 <div class="ce-foot">
-                    <div class="ce-head"><span>2026 인덕의 기록</span><h2>${this.esc(s.coverTitle || "")}</h2></div>
-                    <div class="ce-mark"><img src="assets/induk-logo-white.svg" alt="인덕대학교"></div>
+                    <h2>${this.esc(t2).replace(/&lt;br&gt;/g, "<br>")}</h2>
+                    <ul>${lines.map(a => `<li><b>${pagesById[a.id] ? pagesById[a.id] : ""}</b>${this.esc(a.coverLine || a.title)}</li>`).join("")}</ul>
                 </div>
             </section>`;
     }

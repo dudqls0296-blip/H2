@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""INDUK PRESS 2026 연말호 편집본 — 2~32쪽 HTML을 만들어 print/pages.js 로 저장한다.
+"""INDUK PRESS 2026 연말호 편집본 — 2~36쪽 HTML을 만들어 print/pages.js 로 저장한다.
    사용법: python print/build_pages.py   (H2 폴더에서 실행)
    pages.js 는 print/book.html(인쇄용 미리보기)과 홈페이지의 '책 펼쳐 보기'가 함께 쓴다."""
 import json, os
@@ -13,7 +13,7 @@ def run(section, light=False):
     return f'<div class="x-run"{st}><span><b{b}>INDUK PRESS</b> / Annual 2026</span><span>{section}</span></div>'
 
 def folio(n, label="", light=False):
-    edge = f'<div class="x-edge{" lt" if light else ""}">INDUK PRESS — ANNUAL 2026 — P.{n:02d}/32{(" — " + label.upper()) if label else ""}</div>'
+    edge = f'<div class="x-edge{" lt" if light else ""}">INDUK PRESS — ANNUAL 2026 — P.{n:02d}/36{(" — " + label.upper()) if label else ""}</div>'
     return f'<div class="x-folio{" lt" if light else ""}"><b>{n:02d}</b><span>{label}</span></div>' + edge
 
 def cap(no, text, style=""):
@@ -75,7 +75,7 @@ page("v", "letter c1", f'''
   <div class="x-frame" style="bottom:calc(257mm - 166mm)">
     <div class="bigit">Editor's<br>Letter</div>
     <h1 class="x-h">학교의 순간을, 한 권에 담아</h1>
-    <div class="side">Issue — Annual 2026<br>Pages — 32<br>Stories — 08<br>Publisher — 총학생회 언론부</div>
+    <div class="side">Issue — Annual 2026<br>Pages — 36<br>Stories — 08<br>Publisher — 총학생회 언론부</div>
     <div class="lb">
       <p>2월의 운동장에서 2026학번 신입생을 맞으며 시작한 한 해가 어느덧 끝자락에 닿았습니다. 그 사이 우리 대학은 제10대 총장을 새로 모셨고, 체육부가 만든 'IDU ARENA'는 운동장을 함성으로, 기획부가 만든 '월하연회'는 캠퍼스를 달빛 아래 축제로 채웠습니다.</p>
       <p>총학생회 언론부는 그 모든 현장에 카메라를 들고 서 있었습니다. 학과마다 준비한 작은 행사부터 양주의 고구마밭에서 흘린 땀까지, 한 장 한 장의 사진과 기록이 모여 이 책이 되었습니다. 기꺼이 렌즈 앞에 서 주고 자료를 보내 준 학우 여러분과 각 학과 학생회에 감사드립니다.</p>
@@ -83,9 +83,9 @@ page("v", "letter c1", f'''
       <div class="sign"><i>with thanks,</i>인덕대학교 총학생회 언론부장 김영빈</div>
     </div>
   </div>
-  {ph(IMG+"yeonji-6.jpg", "50% 72%", "", "left:0;right:0;bottom:0;height:80mm")}
+  {ph("images/campus-autumn.jpg", "50% 60%", "", "left:0;right:0;bottom:0;height:80mm")}
   {sticker("Vol.", "2026 Annual", "right:14mm;bottom:66mm")}
-  <p class="x-cap" style="position:absolute;left:var(--mo);bottom:83mm"><b>05.06</b>'IDU ARENA' 현수막 아래 운동장을 가득 메운 학생들</p>
+  <p class="x-cap" style="position:absolute;left:var(--mo);bottom:83mm"><b>Campus</b>단풍이 든 인덕대학교 캠퍼스</p>
   {folio(2, "", True)}''')
 
 # ---------------------------------------------------------------- 3 차례
@@ -98,12 +98,12 @@ page("r", "toc c1", f'''
     <div class="bigit">Contents</div>
     <div class="ko">차례 — INDUK PRESS 2026 연말호</div>
     <div class="tl">
-      {tg("Intro", "여는 글", "", "#141414", [("발간사", 2), ("인덕대학교 · 더 잘 키우는 대학", 4), ("한눈에 보는 2026 · 숫자로 보는 2026", 6)])}
-      {tg("01", "Part", "학교 소식", "#6E1A2A", [("새 출발의 운동장, 2026학년도 입학식", 9), ("인덕대학교 제10대 박춘란 총장 취임", 11)])}
-      {tg("02", "Part", "축제·행사", "#1C2B45", [("함성의 아레나, 달빛의 연회 — IDU ARENA와 월하연회", 14), ("DID YOU TACO? 디지털산업디자인학과의 연지축제 주점", 20)])}
-      {tg("03", "Part", "학과 소식", "#43284A", [("운동장에 등장한 분홍 가면들, 메카트로닉스공학과 '메징어게임'", 22), ("OST를 듣고, 그림으로 맞히고, 웹툰만화과 전공 특화 MT", 24), ("마네킹 머리 위에 사탕을, 방송헤어미용예술학과 간식 이벤트", 25)])}
-      {tg("04", "Part", "봉사·나눔", "#4E5839", [("고구마밭에서 배운 땀의 가치, 2026학년도 농촌일손돕기", 27)])}
-      {tg("Outro", "닫는 글", "", "#141414", [("2026 오브젝트 인덱스", 29), ("우리는, 학교의 순간을 기록합니다 · 총학생회 언론부", 30)])}
+      {tg("Intro", "여는 글", "", "#141414", [("발간사", 2), ("인덕대학교 · 더 잘 키우는 대학", 4), ("2026, 아홉 장면 — 사진으로 넘기는 한 해", 6)])}
+      {tg("01", "Part", "학교 소식", "#6E1A2A", [("새 출발의 운동장, 2026학년도 입학식", 9), ("인덕대학교 제10대 박춘란 총장 취임", 11), ("2026 인덕 브리핑 — 숫자와 소식으로 본 한 해", 13)])}
+      {tg("02", "Part", "축제·행사", "#1C2B45", [("함성의 아레나, 달빛의 연회 — IDU ARENA와 월하연회", 16), ("DID YOU TACO? 디지털산업디자인학과의 연지축제 주점", 22)])}
+      {tg("03", "Part", "학과 소식", "#43284A", [("운동장에 등장한 분홍 가면들, 메카트로닉스공학과 '메징어게임'", 24), ("OST를 듣고, 그림으로 맞히고, 웹툰만화과 전공 특화 MT", 26), ("마네킹 머리 위에 사탕을, 방송헤어미용예술학과 간식 이벤트", 28)])}
+      {tg("04", "Part", "봉사·나눔", "#4E5839", [("고구마밭에서 배운 땀의 가치, 2026학년도 농촌일손돕기", 31)])}
+      {tg("Outro", "닫는 글", "", "#141414", [("2026 오브젝트 인덱스", 33), ("우리는, 학교의 순간을 기록합니다 · 총학생회 언론부", 34)])}
     </div>
   </div>
   {folio(3, "Contents")}''')
@@ -146,65 +146,42 @@ page("r", "about-b c1", f'''
   </div>
   {folio(5, "About")}''')
 
-# ---------------------------------------------------------------- 6 한눈에 보는 2026
-W = 148.0
-def mx(m, d, dim=30):
-    return (m - 1 + (d - 1) / dim) / 12 * W
-months = "".join(f'<div class="m" style="left:{(i)/12*W:.2f}mm">{i+1:02d}</div>' for i in range(12))
-evs = [
-    (2, 25, 28, "c1", 11), (4, 14, 30, "c1", 11), (4, 14, 30, "c3", 17.5),
-    (10, 8, 31, "c4", 11), (11, 24, 30, "c3", 11), (5, 20, 31, "c2", 17.5),
-]
-evh = "".join(f'<div class="ev {c}" style="left:{mx(m,d,dim):.2f}mm;top:{y}mm"></div>' for m, d, dim, c, y in evs)
-evh += f'<div class="ev c2 wide" style="left:{mx(5,6,31):.2f}mm;width:{mx(5,9,31)-mx(5,6,31):.2f}mm;min-width:3mm;top:11mm"></div>'
-calrows = [
-    ("02", ".25", "#6E1A2A", "새 출발의 운동장, 2026학년도 입학식", "Campus · p.09", "entrance-1.jpg"),
-    ("04", ".14", "#6E1A2A", "인덕대학교 제10대 박춘란 총장 취임", "Campus · p.11", "president-1.jpg"),
-    ("04", ".14", "#43284A", "메카트로닉스공학과 학과 체육대회 '메징어게임'", "Department · p.22", "meca-1.jpg"),
-    ("05", ".06–08", "#1C2B45", "체육부 대표 행사 'IDU ARENA'", "Festival · p.14", "yeonji-6.jpg"),
-    ("05", "", "#1C2B45", "디지털산업디자인학과 주점 'DID YOU TACO?'", "Festival · p.20", "did-1.jpg"),
-    ("10", ".08–09", "#4E5839", "양주시 남면 구암리 농촌일손돕기 1박 2일", "Volunteer · p.27", "farm-1.jpg"),
-    ("11", ".24", "#43284A", "방송헤어미용예술학과 사탕 마네킹 간식 이벤트", "Department · p.25", "hair-1.jpg"),
-    ("’26", "", "#43284A", "웹툰만화과 전공 특화 MT", "Department · p.24", "webtoon-1b.jpg"),
-    ("’26", "", "#1C2B45", "기획부 대표 행사 '월하연회(月下宴會)'", "Festival · p.18", "../pr-desk-1.jpg"),
-]
-lis = "".join(f'<li style="--c:{c}"><div class="d">{m}<small>{d}</small></div><div class="tx"><b>{t}</b><span>{s}</span></div><div class="th"><img src="{IMG}{img}" alt=""></div></li>' for m, d, c, t, s, img in calrows)
-page("v", "cal c1", f'''
-  {run("2026 at a Glance")}
+# ---------------------------------------------------------------- 6–7 2026, 아홉 장면 (사진으로 넘기는 한 해)
+# 이 책에 실린 행사를 시간 순서대로, 기사에 쓰지 않은(또는 덜 쓴) 컷으로 모은 펼침면. 각 장면은 해당 기사 쪽수로 이어진다.
+def scene(x, y, w, h, img, pos, date, title, pg, big=False):
+    src = img if img.startswith("images/") else IMG + img
+    return (f'<figure class="yr-f{" big" if big else ""}" style="left:{x}mm;top:{y}mm;width:{w}mm">'
+            f'<div class="yr-ph" style="height:{h}mm"><img src="{src}" style="object-position:{pos}" alt=""></div>'
+            f'<figcaption><span class="d">{date}</span><b>{title}</b><span class="p">p.{pg:02d}</span></figcaption></figure>')
+page("v", "yr", f"""
+  {run("The Year in Pictures")}
   <div class="x-frame">
-    <div class="x-kick"><em>At a Glance</em><span>Jan — Dec 2026</span></div>
-    <h1 class="x-h" style="font-size:28pt">한눈에 보는 2026</h1>
-    <div class="ruler">{months}{evh}</div>
-    <div class="legend"><span style="--c:#6E1A2A">학교 소식</span><span style="--c:#1C2B45">축제·행사</span><span style="--c:#43284A">학과 소식</span><span style="--c:#4E5839">봉사·나눔</span></div>
-    <ol class="list">{lis}</ol>
-  </div>
-  {folio(6, "At a Glance")}''')
-
-# ---------------------------------------------------------------- 7 숫자로 보는 2026
-dots = "".join('<i></i>' for _ in range(36)) + "".join('<i class="o"></i>' for _ in range(6))
-page("r", "num c1", f'''
-  {run("2026 in Numbers")}
-  <div class="x-frame">
-    <div class="x-kick"><em>In Numbers</em><span>숫자로 읽는 한 해</span></div>
-    <h1 class="x-h" style="font-size:28pt">숫자로 보는 2026</h1>
-    <div class="cells">
-      <div class="cell hot"><div class="n">10<small>대</small></div><div class="l">새 총장을 맞은 해</div><p>04.14 — 박춘란 총장이 인덕대학교 제10대 총장으로 취임했다.</p></div>
-      <div class="cell"><div class="n">42<small>명</small></div><div class="l">농촌일손돕기 참가</div><div class="dots">{dots}</div><p>● 재학생 36명 &nbsp;○ 인솔자 6명 — 양주시 남면 구암리, 1박 2일.</p></div>
-      <div class="cell"><div class="n">3<small>일</small></div><div class="l">IDU ARENA</div><p>05.06–08 — 체육부가 만든 2026 체육 대표 행사. 기획부의 월하연회와 함께 올해의 두 대표 행사.</p></div>
-      <div class="cell"><div class="n">14<small>시간</small></div><div class="l">인정된 봉사 시간</div><p>사전교육을 포함해 농촌일손돕기 참가자에게 인정된 봉사활동 시간.</p></div>
-      <div class="cell"><div class="n">9<small>개</small></div><div class="l">학부·학과</div><p>AI융합학부부터 외국인전담학과까지, 2026년 인덕을 이루는 교육 단위.</p></div>
-      <div class="cell"><div class="n">8<small>편</small></div><div class="l">이 책의 기사</div>
-        <div class="bar"><i style="width:25%;background:#6E1A2A"></i><i style="width:25%;background:#1C2B45"></i><i style="width:37.5%;background:#43284A"></i><i style="width:12.5%;background:#4E5839"></i></div>
-        <div class="bar-l"><span>학교 2</span><span>축제 2</span><span>학과 3</span><span>봉사 1</span></div></div>
+    <div class="yr-head">
+      <h1 class="x-h">2026,<br>아홉 장면</h1>
+      <p class="yr-dek">입학식부터 농촌일손돕기까지, 이 책에 실린 한 해를 시간 순서대로 모았다. 쪽수를 따라가면 그 장면의 기사로 이어진다.</p>
     </div>
+    {scene(0, 44, 148, 82, "entrance-2.jpg", "50% 45%", "02.25", "새 출발의 운동장, 2026학년도 입학식", 9, True)}
+    {scene(0, 144, 71, 54, "president-3.jpg", "50% 60%", "04.14", "제10대 박춘란 총장 취임", 11)}
+    {scene(77, 144, 71, 54, "meca-2.jpg", "50% 55%", "04.14", "메카트로닉스공학과 '메징어게임'", 24)}
   </div>
-  {folio(7, "In Numbers")}''')
+  {folio(6, "The Year in Pictures")}""")
+page("r", "yr", f"""
+  {run("The Year in Pictures")}
+  <div class="x-frame">
+    {scene(0, 0, 71, 54, "yeonji-10.jpg", "50% 50%", "05.06–08", "체육부 대표 행사 IDU ARENA", 16)}
+    {scene(77, 0, 71, 54, "did-1.jpg", "50% 40%", "05", "디지털산업디자인학과 'DID YOU TACO?'", 22)}
+    {scene(0, 74, 148, 64, "farm-4.jpg", "50% 45%", "10.08–09", "양주에서 보낸 1박 2일, 농촌일손돕기", 31, True)}
+    {scene(0, 158, 45.33, 34, "hair-2.jpg", "50% 45%", "11.24", "사탕 마네킹 간식 이벤트", 28)}
+    {scene(51.33, 158, 45.33, 34, "webtoon-1b.jpg", "50% 50%", "’26", "웹툰만화과 전공 특화 MT", 26)}
+    {scene(102.67, 158, 45.33, 34, "moon-4.jpg", "50% 55%", "’26", "기획부 대표 행사 월하연회", 20)}
+  </div>
+  {folio(7, "The Year in Pictures")}""")
 
 # ---------------------------------------------------------------- 파트 표지
 def part(n, side, c, no, ko, en, items, img, pos):
     lis = "".join(f"<li>{t}<span>p.{p:02d}</span></li>" for t, p in items)
     page(side, f"partx {c}", f'''
-  {ph(img.replace("images/", "images/bw/"), pos, "x-bleed")}
+  {ph(img, pos, "x-bleed")}
   <div class="shade"></div>
   <div class="top"><span>INDUK PRESS — Annual 2026</span><span>Part {no} / 04</span></div>
   <div class="bot">
@@ -216,7 +193,7 @@ def part(n, side, c, no, ko, en, items, img, pos):
   {folio(n, "Part " + no, True)}''')
 
 # ---------------------------------------------------------------- PART 01
-part(8, "v", "c1", "01", "학교 소식", "Campus News", [("새 출발의 운동장, 2026학년도 입학식", 9), ("인덕대학교 제10대 박춘란 총장 취임", 11)], IMG+"president-3.jpg", "50% 40%")
+part(8, "v", "c1", "01", "학교 소식", "Campus News", [("새 출발의 운동장, 2026학년도 입학식", 9), ("인덕대학교 제10대 박춘란 총장 취임", 11), ("2026 인덕 브리핑", 13)], IMG+"entrance-3.jpg", "55% 50%")
 
 opener(9, "r", "c1", IMG+"entrance-1.jpg", "50% 55%", "Campus · 학교 소식", "Campus", "No.01 — 학교 소식",
   "새 출발의 운동장,<br>2026학년도 입학식", "학과 팻말 아래 줄지어 선 신입생들, 인덕에서의 첫 장을 열다",
@@ -261,8 +238,42 @@ page("v", "c1", f'''
   </div></div>
   {folio(12, "Campus")}''')
 
+
+# ---------------------------------------------------------------- 13–14 2026 인덕 브리핑
+# 출처: 인덕대학교 홈페이지(메인·대학소식·인덕뉴스), 한국대학신문 2025.09.01 / 2026.07.28 / 2026.08.13 / 2026.09.28
+def bf(num, unit, head, body, src):
+    return (f'<div class="bf"><div class="bf-n">{num}<small>{unit}</small></div>'
+            f'<div class="bf-t"><h3>{head}</h3><p>{body}</p><span>{src}</span></div></div>')
+page("v", "brief", f"""
+  {run("Campus Brief")}
+  <div class="x-frame">
+    <div class="br-head">
+      <div class="x-kick"><em>Campus Brief</em><span>학교 소식</span></div>
+      <h1 class="x-h">숫자와 소식으로 본<br>2026 인덕</h1>
+      <p class="x-dek">우리가 행사를 치르는 동안 학교도 바쁘게 움직였다. 학교 홈페이지와 언론 보도로 올해 인덕대학교의 굵직한 소식을 정리했다.</p>
+    </div>
+    <div class="br-list">
+      {bf("최다", "", "서울 RISE, 전문대학 중 최다 선정", "서울시 지역혁신중심 대학지원체계(RISE) 사업에서 전문대학 가운데 가장 많은 과제에 선정됐다.", "한국대학신문 · 학교 홈페이지")}
+      {bf("75", "억", "3주기 전문대학 혁신지원사업 선정", "교육부 3주기 전문대학 혁신지원사업에 선정돼 1차년도에 75억 원을 지원받는다.", "학교 홈페이지")}
+      {bf("40", "억", "서울 앵커 '산학협력 생태계 활성화' 선정", "7월, 2026 서울 앵커 신규사업 단위과제에 최종 선정됐다. 연간 10억 원, 총 40억 원 규모로 'AI-Play Ground HUB'를 중심으로 산학협력 모델을 만든다.", "한국대학신문 2026.07.28")}
+    </div>
+  </div>
+  {folio(13, "Campus Brief")}""")
+page("r", "brief", f"""
+  {run("Campus Brief")}
+  <div class="x-frame">
+    <div class="br-list r">
+      {bf("6", "개", "노원구와 '서울 앵커사업' 업무협약", "8월 12일 노원구청과 협약을 맺었다. 산학협력, AI 조기취업형 계약학과, 평생교육 고도화 등 6개 단위과제를 수행하며 연간 사업비는 약 33억 원이다.", "한국대학신문 2026.08.13")}
+      {bf("2", "센터", "노원메이커스원 제2센터, 덕관 1층에", "3D프린터·레이저 커팅기·UV 평판프린터·3D 스캐너를 갖춘 제2센터가 덕관 1층에 문을 열었다. 학생과 청년, 지역 주민 누구나 쓸 수 있다.", "한국대학신문 2026.09.28")}
+      {bf("7", "월", "서울특별시교육청과 직업계고 취업·진로 협약", "일자리센터가 서울특별시교육청과 직업계고 학생의 취업·진로 활성화를 위한 업무협약을 맺었다.", "인덕뉴스 2026.07.20")}
+      {bf("2", "개국", "해외 자매대학과 오간 한 해", "대만 수덕과학기술대학교 대표단이 학교를 찾아 학과 교류를 했고, 일본 문리대 단기연수 개강식과 가을학기 교환학생 선발 설명회가 열렸다.", "학교 홈페이지 대학소식")}
+    </div>
+    <p class="br-src">출처 — 인덕대학교 홈페이지(대학소식·인덕뉴스), 한국대학신문. 수치는 보도 당시 기준.</p>
+  </div>
+  {folio(14, "Campus Brief")}""")
+
 # ---------------------------------------------------------------- PART 02
-part(13, "r", "c2", "02", "축제·행사", "Festival", [("함성의 아레나, 달빛의 연회 — IDU ARENA와 월하연회", 14), ("DID YOU TACO? 디지털산업디자인학과의 연지축제 주점", 20)], IMG+"moon-3.jpg", "50% 50%")
+part(15, "r", "c2", "02", "축제·행사", "Festival", [("함성의 아레나, 달빛의 연회 — IDU ARENA와 월하연회", 16), ("DID YOU TACO? 디지털산업디자인학과의 연지축제 주점", 22)], IMG+"moon-3.jpg", "50% 50%")
 
 page("v", "c2", f'''
   {ph(IMG+"yeonji-7.jpg", "58% 50%", "x-bleed")}
@@ -271,7 +282,7 @@ page("v", "c2", f'''
     <div style="font-family:var(--it);font-style:italic;font-size:44pt;line-height:.9;letter-spacing:-.02em">IDU Arena</div>
     <p class="x-cap" style="color:rgba(255,255,255,.85);margin-top:2.4mm"><b style="color:#fff">05.06</b>운동장 위로 솟구친 대형 배구공</p>
   </div>
-  {folio(14, "Festival", True)}''')
+  {folio(16, "Festival", True)}''')
 
 page("r", "c2", f'''
   {run("Festival · 축제·행사")}
@@ -289,7 +300,7 @@ page("r", "c2", f'''
     </div>
     <div style="flex:1;min-height:0;display:flex;flex-direction:column;margin-top:4mm">{ph(IMG+"yeonji-1.jpg", "50% 70%", "x-rel", "flex:1")}{cap(1, "초록 에어 바 위를 넘나드는 대형 배구공")}</div>
   </div>
-  {folio(15, "Festival")}''')
+  {folio(17, "Festival")}''')
 
 page("v", "c2", f'''
   {run("IDU ARENA — 체육부")}
@@ -304,7 +315,7 @@ page("v", "c2", f'''
       <div class="x-body"><p class="ni">긴 줄을 함께 넘는 단체 줄넘기에서는 박자를 맞추는 구령이 운동장에 울려 퍼졌다. 길게 펼친 천을 뛰어넘는 경기에서는 몸을 날리는 참가자들의 모습에 응원석이 들썩였다. 개구리와 딸기 같은 이색 의상을 맞춰 입은 학생들은 경기장 안팎에서 분위기를 띄웠다.</p></div>
     </div>
   </div>
-  {folio(16, "Festival")}''')
+  {folio(18, "Festival")}''')
 
 page("r", "c2", f'''
   {run("IDU ARENA — 체육부")}
@@ -319,7 +330,7 @@ page("r", "c2", f'''
       <div>{ph(IMG+"yeonji-9.jpg", "50% 50%", "", "height:52mm")}{cap(7, "열기를 식혀 준 물줄기")}</div>
     </div>
   </div></div>
-  {folio(17, "Festival")}''')
+  {folio(19, "Festival")}''')
 
 page("v", "night c2", f'''
   {ph("images/pr-desk-1.jpg", "50% 40%", "x-bleedtop", "height:146mm")}
@@ -332,7 +343,7 @@ page("v", "night c2", f'''
       <p>교정 한편에는 푸드트럭이 줄지어 섰다. 닭강정, 츄러스, 핫도그를 파는 트럭마다 간판 불이 환하게 켜졌고, 그 앞으로 긴 줄이 이어졌다. 친구와 나란히 줄을 서서 메뉴를 고르고, 벤치에 둘러앉아 나눠 먹는 모습이 축제의 밤을 채웠다. 학과마다 준비한 주점도 학우들의 발걸음을 붙잡았다.</p>
     </div>
   </div>
-  {folio(18, "Festival", True)}''')
+  {folio(20, "Festival", True)}''')
 
 page("r", "night c2", f'''
   {run("월하연회 — 기획부")}
@@ -348,9 +359,9 @@ page("r", "night c2", f'''
       <div class="x-body"><p class="ni">운동장에서 함께 뛴 IDU ARENA와 달빛 아래 함께 웃은 월하연회는 학과와 학번을 넘어 인덕 공동체를 하나로 묶었다. 총학생회 언론부는 두 대표 행사의 현장을 모두 기록했다.</p></div>
     </div>
   </div></div>
-  {folio(19, "Festival", True)}''')
+  {folio(21, "Festival", True)}''')
 
-opener_split(20, "v", "c2", IMG+"did-1.jpg", "50% 50%", "Festival", "No.04 — 축제·행사",
+opener_split(22, "v", "c2", IMG+"did-1.jpg", "50% 50%", "Festival", "No.04 — 축제·행사",
   "DID YOU TACO? 디지털산업디자인학과의 연지축제 주점", "학과 영문 약자 'DID'로 만든 이름, 워킹타코와 무알코올 칵테일로 채운 축제의 밤",
   '<div class="x-meta" style="grid-template-columns:1fr 1fr"><div>Date<b>2026.05</b></div><div>Read<b>1분</b></div></div>',
   "디지털산업디자인학과는 2026 연지축제에서 학과 영문명의 약자 'DID'를 활용한 'DID YOU TACO?' 주점을 운영했다. 학과 이름으로 만든 말장난 같은 간판부터 디자인 학과다운 재치가 묻어났다.",
@@ -359,9 +370,9 @@ opener_split(20, "v", "c2", IMG+"did-1.jpg", "50% 50%", "Festival", "No.04 — �
   "학과 영문 약자로 만든 'DID YOU TACO?' 간판", "학과 이름 세 글자가, 축제의 간판이 되었다.")
 
 # ---------------------------------------------------------------- PART 03
-part(21, "r", "c3", "03", "학과 소식", "Department", [("운동장에 등장한 분홍 가면들, 메카트로닉스공학과 '메징어게임'", 22), ("OST를 듣고, 그림으로 맞히고, 웹툰만화과 전공 특화 MT", 24), ("마네킹 머리 위에 사탕을, 방송헤어미용예술학과 간식 이벤트", 25)], IMG+"hair-2.jpg", "50% 45%")
+part(23, "r", "c3", "03", "학과 소식", "Department", [("운동장에 등장한 분홍 가면들, 메카트로닉스공학과 '메징어게임'", 24), ("OST를 듣고, 그림으로 맞히고, 웹툰만화과 전공 특화 MT", 26), ("마네킹 머리 위에 사탕을, 방송헤어미용예술학과 간식 이벤트", 28)], IMG+"meca-2.jpg", "50% 50%")
 
-opener(22, "v", "c3", IMG+"meca-1.jpg", "50% 60%", "Department · 학과 소식", "Department", "No.05 — 학과 소식",
+opener(24, "v", "c3", IMG+"meca-1.jpg", "50% 60%", "Department · 학과 소식", "Department", "No.05 — 학과 소식",
   "운동장에 등장한 분홍 가면들,<br>메카트로닉스공학과 '메징어게임'", "무궁화 꽃이 피었습니다부터 얼음땡까지, 추억의 놀이로 하나 된 신입생들",
   meta("2026.04.14", "2분", "학과 소식"),
   "4월 14일 밤 운동장에 분홍색 운영요원 복장과 가면이 등장했다. 메카트로닉스공학과가 신입생들이 함께 어울리며 추억을 쌓고, 학과 구성원 간 친목과 소통을 도모하기 위해 마련한 학과 체육대회 '메징어게임'이다.",
@@ -383,38 +394,51 @@ page("r", "c3", f'''
     </div>
     <div style="position:absolute;right:0;width:var(--col);top:72mm;bottom:0;display:flex;flex-direction:column">{ph(IMG+"meca-4.jpg", "50% 50%", "x-rel", "flex:1")}{cap(3, "운영요원 복장으로 잔디 위에 누운 참가자")}</div>
   </div>
-  {folio(23, "Department")}''')
+  {folio(25, "Department")}''')
 
-opener_split(24, "v", "c3", IMG+"webtoon-1b.jpg", "50% 42%;object-fit:contain", "Department", "No.06 — 학과 소식",
-  "OST를 듣고, 그림으로 맞히고, 웹툰만화과 전공 특화 MT", "애니메이션 음악 퀴즈와 화이트보드 드로잉 퀴즈로 선후배가 한 팀이 되다",
-  '<div class="x-meta" style="grid-template-columns:1fr 1fr"><div>Date<b>2026</b></div><div>Read<b>1분</b></div></div>',
-  "웹툰만화과는 재학생 간 유대감을 쌓고 학과 소속감을 높이기 위해 2026학년도 학과 MT를 열었다. 레크리에이션은 전공의 특성을 살려 꾸몄다.",
-  ["첫 순서는 대중적인 애니메이션의 OST를 듣고 제목을 맞히는 음악 퀴즈였다. 이어진 드로잉 퀴즈에서는 조별로 화이트보드에 만화와 캐릭터를 그려 제시어를 맞혔다. 손끝에서 그림이 완성될 때마다 정답을 외치는 목소리가 이어졌다.",
-   "선배와 후배가 한 팀이 되어 머리를 맞댄 이번 MT는 서로 활발하게 소통하고 화합하는 교류의 장이 됐다."],
-  "화이트보드 위에 그려진 그림", "선배와 후배가 한 팀이 되어, 그림으로 정답을 외쳤다.")
-
-page("r", "c3", f'''
-  {ph(IMG+"hair-1.jpg", "40% 50%", "", "right:0;top:0;bottom:0;width:86mm")}
-  <div class="x-frame" style="right:96mm;display:flex;flex-direction:column">
-    <div class="x-kick"><em>Department</em><span>No.07</span></div>
-    <h1 class="x-h" style="font-size:19pt">마네킹 머리 위에 사탕을, 방송헤어미용예술학과 간식 이벤트</h1>
-    <p class="x-dek" style="font-size:8.6pt">전공 실습용 마네킹으로 만든 사탕 헤어스타일, 핫초코와 함께 전한 겨울 응원</p>
-    <div class="x-meta" style="grid-template-columns:1fr 1fr"><div>Date<b>2026.11.24</b></div><div>Place<b>제2공학관 앞</b></div></div>
-    <p class="x-lead" style="font-size:9.2pt">11월 24일 제2공학관 앞에 독특한 마네킹이 등장했다. 머리카락 대신 알록달록한 사탕으로 헤어스타일을 연출한 마네킹이다.</p>
-    <div class="x-body" style="margin-top:2.4mm">
-      <p class="ni">방송헤어미용예술학과 학생회가 학과의 전공 특성을 살려 기획한 간식 이벤트의 주인공이었다. 학생회는 헤어 전공 실습에 쓰는 마네킹에 사탕으로 머리를 꾸며 행사 홍보와 사탕 뽑기 이벤트의 메인 소품으로 활용했다.</p>
-      <p>학회비 납부자에게는 따뜻한 핫초코와 간식 꾸러미를 나눠 주고, 사탕 뽑기를 통해 CJ 상품권을 증정했다. 헤어 전공의 상징인 마네킹과 사탕을 접목한 아이디어는 학생들에게 전공에 대한 친근함과 색다른 즐거움을 전했고, 학과 구성원 간 소통과 화합을 다지는 시간이 됐다.</p>
-    </div>
+def dept_b(n, side, runlabel, sub, paras, pull, img, pos, cap_txt):
+    """학과 기사 둘째 면 — 위: 판 폭 사진(118mm) · 아래: 소제목 + 두 단 본문, 맨 아래 인용."""
+    body = "".join(f'<p{" class=ni" if k == 0 else ""}>{t}</p>' for k, t in enumerate(paras))
+    page(side, "c3 deptb", f'''
+  {run(runlabel)}
+  <div class="x-frame" style="display:flex;flex-direction:column">
+    {ph(img, pos, "x-rel", "height:146mm;flex:none")}
+    {cap(1, cap_txt)}
+    <h3 class="x-sub" style="margin-top:6mm">{sub}</h3>
+    <div class="x-body x-cols" style="margin-top:2mm">{body}</div>
     <div style="flex:1"></div>
-    <div class="x-pull">머리카락 대신 사탕으로, 전공의 상징이 겨울 응원이 되다.</div>
+    <div class="x-pull">{pull}</div>
   </div>
-  <p class="x-cap" style="position:absolute;right:4mm;bottom:5mm;color:#fff;background:rgba(0,0,0,.5);padding:1mm 2mm"><b style="color:#fff">FIG.01</b>사탕으로 머리를 꾸민 실습용 마네킹</p>
-  <div class="x-folio" style="left:var(--mi);right:auto;flex-direction:row"><b>25</b><span>Department</span></div>''')
+  {folio(n, "Department")}''')
+
+opener(26, "v", "c3", IMG+"webtoon-1b.jpg", "50% 45%", "Department · 학과 소식", "Department", "No.06 — 학과 소식",
+  "OST를 듣고, 그림으로 맞히고,<br>웹툰만화과 전공 특화 MT", "애니메이션 음악 퀴즈와 화이트보드 드로잉 퀴즈로 선후배가 한 팀이 되다",
+  meta("2026", "1분", "학과 소식"),
+  "웹툰만화과는 재학생 간 유대감을 쌓고 학과 소속감을 높이기 위해 2026학년도 학과 MT를 열었다. 레크리에이션은 전공의 특성을 살려 꾸몄다.",
+  ["첫 순서는 대중적인 애니메이션의 OST를 듣고 제목을 맞히는 음악 퀴즈였다. 음악이 흘러나오면 여기저기서 제목을 외치는 목소리가 겹쳤다."])
+
+dept_b(27, "r", "웹툰만화과 전공 특화 MT", "화이트보드 위의 드로잉 퀴즈",
+  ["이어진 드로잉 퀴즈에서는 조별로 화이트보드에 만화와 캐릭터를 그려 제시어를 맞혔다. 손끝에서 그림이 완성될 때마다 정답을 외치는 목소리가 이어졌다.",
+   "선배와 후배가 한 팀이 되어 머리를 맞댄 이번 MT는 서로 활발하게 소통하고 화합하는 교류의 장이 됐다."],
+  "선배와 후배가 한 팀이 되어, 그림으로 정답을 외쳤다.",
+  IMG+"webtoon-1b.jpg", "50% 50%;object-fit:contain;background:#2a211a", "드로잉 퀴즈에서 조별로 그린 화이트보드")
+
+opener(28, "v", "c3", IMG+"hair-1.jpg", "50% 42%", "Department · 학과 소식", "Department", "No.07 — 학과 소식",
+  "마네킹 머리 위에 사탕을,<br>방송헤어미용예술학과 간식 이벤트", "전공 실습용 마네킹으로 만든 사탕 헤어스타일, 핫초코와 함께 전한 겨울 응원",
+  meta("2026.11.24", "1분", "학과 소식"),
+  "11월 24일 제2공학관 앞에 독특한 마네킹이 등장했다. 머리카락 대신 알록달록한 사탕으로 헤어스타일을 연출한 마네킹이다.",
+  ["방송헤어미용예술학과 학생회가 학과의 전공 특성을 살려 기획한 간식 이벤트의 주인공이었다. 학생회는 헤어 전공 실습에 쓰는 마네킹에 사탕으로 머리를 꾸며 행사 홍보와 사탕 뽑기 이벤트의 메인 소품으로 활용했다."])
+
+dept_b(29, "r", "방송헤어미용예술학과 간식 이벤트", "핫초코와 사탕 뽑기",
+  ["학회비 납부자에게는 따뜻한 핫초코와 간식 꾸러미를 나눠 주고, 사탕 뽑기를 통해 CJ 상품권을 증정했다.",
+   "헤어 전공의 상징인 마네킹과 사탕을 접목한 아이디어는 학생들에게 전공에 대한 친근함과 색다른 즐거움을 전했고, 학과 구성원 간 소통과 화합을 다지는 시간이 됐다."],
+  "머리카락 대신 사탕으로, 전공의 상징이 겨울 응원이 되다.",
+  IMG+"hair-2.jpg", "50% 55%", "간식 꾸러미를 준비하는 방송헤어미용예술학과 학생회")
 
 # ---------------------------------------------------------------- PART 04
-part(26, "v", "c4", "04", "봉사·나눔", "Volunteer", [("고구마밭에서 배운 땀의 가치, 2026학년도 농촌일손돕기", 27)], IMG+"farm-6.jpg", "50% 40%")
+part(30, "v", "c4", "04", "봉사·나눔", "Volunteer", [("고구마밭에서 배운 땀의 가치, 2026학년도 농촌일손돕기", 31)], IMG+"farm-6.jpg", "50% 40%")
 
-opener(27, "r", "c4", IMG+"farm-1.jpg", "50% 55%", "Volunteer · 봉사·나눔", "Volunteer", "No.08 — 봉사·나눔",
+opener(31, "r", "c4", IMG+"farm-1.jpg", "50% 55%", "Volunteer · 봉사·나눔", "Volunteer", "No.08 — 봉사·나눔",
   "고구마밭에서 배운 땀의 가치,<br>2026학년도 농촌일손돕기", "양주시 남면 구암리에서 보낸 1박 2일, 수확부터 헤어컷 봉사까지",
   meta("2026.10.08–09", "3분", "봉사·나눔"),
   "10월 8일부터 9일까지 1박 2일 동안 인덕대학교 학생들이 경기도 양주시 남면 구암리를 찾았다. 2026학년도 농촌일손돕기다. 재학생 36명과 인솔자 6명, 모두 42명이 함께했다.",
@@ -439,16 +463,16 @@ page("v", "c4", f'''
         <div class="x-pull" style="margin-top:4mm">밭에서 흘린 땀이, 마을의 내년 약속이 되었다.</div></div>
     </div>
   </div>
-  {folio(28, "Volunteer")}''')
+  {folio(32, "Volunteer")}''')
 
 # ---------------------------------------------------------------- 29 오브젝트 인덱스
-objs = [("01", "대형 배구공", "IDU ARENA의 주인공", "p.14", "articles/cover-2026-ball.png", "contain"),
-        ("02", "분홍 가면", "메징어게임 운영요원", "p.22", "index/obj-02-mask.jpg", "cover"),
-        ("03", "사탕 마네킹", "방송헤어미용예술학과", "p.25", "index/obj-03-candy.jpg", "cover"),
-        ("04", "고구마", "양주 구암리의 수확", "p.27", "index/obj-04-potato.jpg", "cover"),
-        ("05", "DID YOU TACO? 간판", "디지털산업디자인학과 주점", "p.20", "index/obj-05-taco.jpg", "cover"),
-        ("06", "화이트보드", "웹툰만화과 드로잉 퀴즈", "p.24", "index/obj-06-board.jpg", "cover"),
-        ("07", "츄러스 트럭", "월하연회의 불빛", "p.18", "index/obj-07-churros.jpg", "cover"),
+objs = [("01", "대형 배구공", "IDU ARENA의 주인공", "p.16", "articles/cover-2026-ball.png", "contain"),
+        ("02", "분홍 가면", "메징어게임 운영요원", "p.24", "index/obj-02-mask.jpg", "cover"),
+        ("03", "사탕 마네킹", "방송헤어미용예술학과", "p.28", "index/obj-03-candy.jpg", "cover"),
+        ("04", "고구마", "양주 구암리의 수확", "p.31", "index/obj-04-potato.jpg", "cover"),
+        ("05", "DID YOU TACO? 간판", "디지털산업디자인학과 주점", "p.22", "index/obj-05-taco.jpg", "cover"),
+        ("06", "화이트보드", "웹툰만화과 드로잉 퀴즈", "p.26", "index/obj-06-board.jpg", "cover"),
+        ("07", "츄러스 트럭", "월하연회의 불빛", "p.20", "index/obj-07-churros.jpg", "cover"),
         ("08", "'인덕대학교' 잔디", "입학식의 운동장", "p.09", "index/obj-08-turf.jpg", "cover")]
 cells = "".join(f'<div class="oi"><div class="oi-img"><img src="images/{src}" style="object-fit:{fit}" alt=""></div><div class="oi-no">No.{no}</div><div class="oi-t">{t}</div><div class="oi-s">{sub} — {pg}</div></div>' for no, t, sub, pg, src, fit in objs)
 page("r", "objidx c1", f'''
@@ -458,7 +482,7 @@ page("r", "objidx c1", f'''
     <div class="oi-head"><h1 class="x-h" style="font-size:18pt;margin-top:0">2026 오브젝트 인덱스</h1><p>한 해를 기억하게 하는 여덟 개의 사물. 기사 속 사진에서 하나씩 오려 내 표본처럼 늘어놓았습니다.</p></div>
     <div class="oi-grid">{cells}</div>
   </div>
-  {folio(29, "Object Index")}''')
+  {folio(33, "Object Index")}''')
 
 # ---------------------------------------------------------------- 30 언론부
 fld = [("../pr-sports-festival.jpg", "2026 Sports Festival"), ("../pr-vision-camp.jpg", "2026 IDU비전캠프"), ("../pr-council-trip.jpg", "&nbsp;"), ("../pr-year-end.jpg", "&nbsp;")]
@@ -482,41 +506,44 @@ page("v", "press c1", f'''
       <div><span>Deputy · 차장</span><b>방현식</b><i>방송영상미디어학과</i></div>
     </div>
   </div>
-  {folio(30, "The Press Room")}''')
+  {folio(34, "The Press Room")}''')
 
 # ---------------------------------------------------------------- 31 판권
 page("r", "colo c1", f'''
+  {run("Colophon")}
   <div class="x-frame">
-    <div style="position:absolute;left:0;top:0;font-family:var(--it);font-style:italic;font-size:40pt;line-height:.9;color:var(--acc)">Thank<br>you.</div>
-    <div style="position:absolute;left:var(--col);right:0;bottom:0;padding-left:var(--gut)">
+    <div class="colo-ty">Thank you.</div>
+    {ph("images/pr-council-meeting.jpg", "50% 50%", "", "left:0;right:0;top:22mm;height:96mm")}
+    <p class="x-cap" style="position:absolute;left:0;top:120mm">2026 총학생회 — 한 해의 기록은 이렇게 함께 모인 자리에서 시작됐다.</p>
+    <div class="colo-l">
       <div style="font-weight:900;font-size:20pt;letter-spacing:-.04em">INDUK PRESS</div>
-      <div style="font-family:var(--mono);font-size:5.8pt;letter-spacing:.06em;color:var(--sub);margin:1mm 0 5mm;text-transform:uppercase">2026 연말호 · Vol. 2026</div>
-      <dl>
-        <div><dt>발행일</dt><dd>2026. 12. 30</dd></div>
-        <div><dt>발행처</dt><dd>인덕대학교 총학생회 언론부</dd></div>
-        <div><dt>부장</dt><dd>김영빈 (게임&amp;VR콘텐츠디자인학과)</dd></div>
-        <div><dt>차장</dt><dd>방현식 (방송영상미디어학과)</dd></div>
-        <div><dt>사진</dt><dd>총학생회 언론부, 각 학과 학생회, 인덕대학교 학생지원팀</dd></div>
-        <div><dt>수록</dt><dd>기사 8편</dd></div>
-        <div><dt>판형</dt><dd>B5 (182 × 257mm) · 32쪽</dd></div>
-        <div><dt>주소</dt><dd>서울특별시 노원구 초안산로 12</dd></div>
-      </dl>
+      <div style="font-family:var(--mono);font-size:5.8pt;letter-spacing:.06em;color:var(--sub);margin:1mm 0 4mm;text-transform:uppercase">2026 연말호 · Vol. 2026</div>
       <p class="note">이 책에 실린 글과 사진의 저작권은 인덕대학교 총학생회 언론부와 각 제공처에 있습니다. 무단 전재와 복제를 금합니다. 비매품.</p>
       <img src="assets/induk-logo.svg" style="height:9mm;width:auto;margin-top:6mm" alt="인덕대학교">
     </div>
+    <dl class="colo-r">
+      <div><dt>발행일</dt><dd>2026. 12. 30</dd></div>
+      <div><dt>발행처</dt><dd>인덕대학교 총학생회 언론부</dd></div>
+      <div><dt>부장</dt><dd>김영빈 (게임&amp;VR콘텐츠디자인학과)</dd></div>
+      <div><dt>차장</dt><dd>방현식 (방송영상미디어학과)</dd></div>
+      <div><dt>사진</dt><dd>총학생회 언론부, 각 학과 학생회, 인덕대학교 학생지원팀 · 뒤표지 캠퍼스 전경 한국대학신문</dd></div>
+      <div><dt>수록</dt><dd>기사 8편</dd></div>
+      <div><dt>판형</dt><dd>B5 (182 × 257mm) · 36쪽</dd></div>
+      <div><dt>주소</dt><dd>서울특별시 노원구 초안산로 12</dd></div>
+    </dl>
   </div>
-  {folio(31, "Colophon")}''')
+  {folio(35, "Colophon")}''')
 
-# ---------------------------------------------------------------- 32 뒤표지
+# ---------------------------------------------------------------- 34 뒤표지
 page("v", "backx bk2", f'''
-  <svg class="bk2-mast" viewBox="0 0 80 12" preserveAspectRatio="none"><text x="40" y="10.4" text-anchor="middle" textLength="80" lengthAdjust="spacingAndGlyphs">INDUK PRESS</text></svg>
+  <svg class="bk2-mast" viewBox="0 0 162 26" preserveAspectRatio="none"><text x="0" y="23.2" textLength="162" lengthAdjust="spacingAndGlyphs">INDUK PRESS</text></svg>
   <div class="bk2-q">우리가 함께한 순간들,<br>한 권의 기록이 되다.</div>
   <div class="bk2-en">We keep the moments.</div>
-  <figure class="bk2-plate"><img src="images/pr-desk-1.jpg" alt=""></figure>
-  <div class="bk2-cap">월하연회 · 기획부 — 본관 위로 떠오른 ‘月下宴會’</div>
+  <figure class="bk2-plate"><img src="images/campus-autumn.jpg" alt=""></figure>
+  <div class="bk2-cap">인덕대학교 캠퍼스 전경 — 우리가 한 해를 보낸 곳</div>
   <div class="bk2-bot"><img src="assets/induk-logo-white.svg" alt="인덕대학교"><span>인덕대학교 총학생회 언론부<br>2026 연말호 · Vol.26</span><div class="cvx-code bk2-code"><div class="t"><b>비매품</b><span>Vol.26</span></div><svg class="cvx-bars" viewBox="0 0 39.90 11" preserveAspectRatio="none"><rect x="0.00" y="0" width="0.42" height="11"/><rect x="0.84" y="0" width="0.42" height="11"/><rect x="1.68" y="0" width="0.42" height="11"/><rect x="3.36" y="0" width="0.42" height="11"/><rect x="4.20" y="0" width="1.26" height="11"/><rect x="5.88" y="0" width="0.42" height="11"/><rect x="7.56" y="0" width="0.42" height="11"/><rect x="9.24" y="0" width="0.42" height="11"/><rect x="10.08" y="0" width="0.42" height="11"/><rect x="10.92" y="0" width="0.42" height="11"/><rect x="11.76" y="0" width="1.26" height="11"/><rect x="14.28" y="0" width="0.84" height="11"/><rect x="15.54" y="0" width="0.42" height="11"/><rect x="16.38" y="0" width="0.84" height="11"/><rect x="17.64" y="0" width="0.42" height="11"/><rect x="18.48" y="0" width="1.26" height="11"/><rect x="20.58" y="0" width="0.84" height="11"/><rect x="22.68" y="0" width="1.26" height="11"/><rect x="24.36" y="0" width="0.42" height="11"/><rect x="25.62" y="0" width="0.42" height="11"/><rect x="27.30" y="0" width="1.26" height="11"/><rect x="28.98" y="0" width="0.42" height="11"/><rect x="29.82" y="0" width="0.42" height="11"/><rect x="30.66" y="0" width="0.42" height="11"/><rect x="31.50" y="0" width="1.26" height="11"/><rect x="33.18" y="0" width="0.84" height="11"/><rect x="34.44" y="0" width="0.84" height="11"/><rect x="35.70" y="0" width="1.26" height="11"/><rect x="37.38" y="0" width="1.26" height="11"/><rect x="39.06" y="0" width="0.42" height="11"/></svg><div class="n">2026 · 1220</div></div></div>''')
 
-assert len(P) == 31, len(P)
+assert len(P) == 35, len(P)
 P = [x.replace('src="images/', 'src="images/print/') for x in P]
 
 JS_FIT = r"""
@@ -536,9 +563,9 @@ JS_FIT = r"""
         });
     }"""
 
-out = "/* 자동 생성 파일 — print/build_pages.py 로 다시 만들 수 있습니다.\n   INDUK PRESS 2026 연말호 편집본 2~32쪽 (B5). 이미지 경로는 H2 폴더 기준. */\n"
+out = "/* 자동 생성 파일 — print/build_pages.py 로 다시 만들 수 있습니다.\n   INDUK PRESS 2026 연말호 편집본 2~36쪽 (B5). 이미지 경로는 H2 폴더 기준. */\n"
 out += "window.PRESS_BOOK_EDITION = {\n    size: \"B5\",\n    firstPage: 2,\n"
-out += "    articlePages: " + json.dumps({"entrance-ceremony-2026": 9, "president-inauguration-2026": 11, "yeonji-festival-2026": 14, "did-you-taco-2026": 20, "mechatronics-squid-game-2026": 22, "webtoon-mt-2026": 24, "hair-candy-event-2026": 25, "farm-volunteer-2026": 27}) + ",\n"
+out += "    articlePages: " + json.dumps({"entrance-ceremony-2026": 9, "president-inauguration-2026": 11, "yeonji-festival-2026": 16, "did-you-taco-2026": 22, "mechatronics-squid-game-2026": 24, "webtoon-mt-2026": 26, "hair-candy-event-2026": 28, "farm-volunteer-2026": 31}) + ",\n"
 out += "    pages: " + json.dumps(P, ensure_ascii=False, indent=0).replace("\n", "\n    ") + ","
 out += JS_FIT + "\n};\n"
 here = os.path.dirname(os.path.abspath(__file__))

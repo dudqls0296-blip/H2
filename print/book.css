@@ -590,3 +590,158 @@
 .pg.cover-ed .x-sticker{display:none}
 .pg.bk2{background:radial-gradient(120% 90% at 70% 0%,#6A1A29 0%,#4A111D 55%,#2E0A12 100%)}
 .pg.bk2 .bk2-en{color:#D9C08A}.pg.bk2 .bk2-plate{outline-color:rgba(201,176,122,.7)}
+
+/* ── 에디토리얼 표지 · 다크 (v3) ─ 거의 검은 와인색 바탕, 장식은 걷어 내고 '액자 밖으로 솟은 공' 하나만 강조 ──
+   ink #120508 · wine #2A0B12 · bone #ECE3D2 · brass #A88D5E */
+.pg.cover-ed.dk{background:radial-gradient(90% 60% at 50% 34%,#2A0B12 0%,#1A070C 55%,#120508 100%);color:#ECE3D2}
+.pg.cover-ed.dk .ce-top{left:26mm;right:26mm;top:10mm;border:0;padding:0;align-items:center;font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:6.6pt;letter-spacing:.02em;text-transform:none;color:rgba(236,227,210,.62)}
+.pg.cover-ed.dk .ce-top img{height:4.6mm!important;width:auto!important;opacity:.9}
+.pg.cover-ed.dk .ce-mast{left:10mm;top:17mm}
+.pg.cover-ed.dk .ce-mast text{fill:#ECE3D2}
+.pg.cover-ed.dk .ce-sub{left:26mm;right:26mm;top:45.5mm;border-top:.2mm solid rgba(168,141,94,.55);padding-top:1.8mm;color:rgba(236,227,210,.7)}
+.pg.cover-ed.dk .ce-sub em{font-size:11pt;color:#C9B285}
+.pg.cover-ed.dk .ce-sub span{font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:6.6pt;letter-spacing:.02em}
+.pg.cover-ed.dk .ce-frame{outline:.2mm solid rgba(168,141,94,.6);outline-offset:1.6mm;background:#120508}
+.pg.cover-ed.dk .ce-cut{filter:drop-shadow(0 3mm 4mm rgba(0,0,0,.55))!important}
+.pg.cover-ed.dk .ce-foot{left:26mm;right:26mm;bottom:11mm;top:auto;border-top:.2mm solid rgba(168,141,94,.55);padding-top:4.2mm;display:grid;grid-template-columns:1fr 46mm;gap:6mm;align-items:start}
+.pg.cover-ed.dk .ce-foot h2{margin:0;font-family:"Noto Serif KR","Noto Serif CJK KR",serif;font-weight:600;font-size:17pt;line-height:1.3;letter-spacing:-.035em;color:#ECE3D2}
+.pg.cover-ed.dk .ce-foot ul{list-style:none;margin:0;padding:0}
+.pg.cover-ed.dk .ce-foot li{display:grid;grid-template-columns:6mm 1fr;align-items:baseline;padding:.9mm 0;font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:7.2pt;font-weight:500;line-height:1.35;color:rgba(236,227,210,.86)}
+.pg.cover-ed.dk .ce-foot li b{font-family:var(--it);font-weight:400;font-size:10pt;color:#C9B285}
+/* 뒤표지도 같은 어두운 톤 */
+.pg.bk2{background:radial-gradient(90% 60% at 50% 40%,#2A0B12 0%,#1A070C 55%,#120508 100%)}
+.pg.bk2 .bk2-en{color:#C9B285}.pg.bk2 .bk2-plate{outline-color:rgba(168,141,94,.6);outline-width:.2mm}
+.pg.bk2 .bk2-bot{border-top-color:rgba(168,141,94,.5)}
+.pg.bk2 .bk2-bot>span{font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:6.4pt;letter-spacing:.02em;text-transform:none;line-height:1.6}
+.pg.cover-ed.dk .ce-top,.pg.cover-ed.dk .ce-sub,.pg.cover-ed.dk .ce-foot{left:29mm;right:29mm}
+.pg.cover-ed.dk .ce-sub em{font-size:10pt}
+.pg.cover-ed.dk .ce-foot{bottom:13mm;padding-top:5mm}
+.pg.cover-ed.dk .ce-sub em{font-size:9pt}
+/* v3.1 — 평가 반영: 앞·뒤 제호 통일, 헤드라인 위계, 작은 글씨 진하게, 바코드 아이보리 */
+.pg.cover-ed.dk .ce-top{color:rgba(236,227,210,.85)}
+.pg.cover-ed.dk .ce-sub{color:rgba(236,227,210,.85)}
+.pg.cover-ed.dk .ce-foot{grid-template-columns:1fr 44mm;padding-top:4.6mm;bottom:12mm}
+.pg.cover-ed.dk .ce-foot h2{font-size:22pt;line-height:1.22;letter-spacing:-.045em}
+.pg.cover-ed.dk .ce-foot ul{padding-top:1.2mm}
+.pg.cover-ed.dk .ce-foot li{font-size:7.4pt;color:#ECE3D2;padding:1.1mm 0}
+/* 뒤표지 — 앞과 같은 굵은 제호(작게), 축 29mm */
+.pg.bk2 .bk2-mast{left:29mm;top:16mm;width:124mm;height:19.9mm}
+.pg.bk2 .bk2-mast text{font-family:var(--disp);font-weight:900;font-style:normal;font-size:30px;letter-spacing:-.04em;fill:#ECE3D2}
+.pg.bk2 .bk2-q{top:52mm;font-size:16pt;color:#ECE3D2}
+.pg.bk2 .bk2-en{top:78mm}
+.pg.bk2 .bk2-plate{left:29mm;width:124mm;top:93mm;height:82.67mm}
+.pg.bk2 .bk2-cap{top:183mm;font-size:7.4pt;color:rgba(236,227,210,.85)}
+.pg.bk2 .bk2-bot{left:29mm;right:29mm;bottom:12mm}
+.pg.bk2 .bk2-bot>span{color:rgba(236,227,210,.85)}
+.pg.bk2 .bk2-code{background:#ECE3D2}
+.pg.bk2 .bk2-code .t,.pg.bk2 .bk2-code .n{color:#2A0B12}
+.pg.bk2 .cvx-bars{fill:#2A0B12}
+.pg.bk2 .bk2-mast{left:56mm;width:70mm;height:11.24mm;top:22mm}
+.pg.bk2 .bk2-q{top:50mm}
+.pg.bk2 .bk2-en{top:76mm}
+.pg.bk2 .bk2-plate{top:92mm}
+.pg.bk2 .bk2-cap{top:182mm}
+/* v5 — 분홍기·회색 정리: 포인트 색을 표지와 같은 깊은 와인으로(가는 이탤릭이 분홍으로 번지지 않게), 파트 표지는 컬러 사진 */
+.pg{--wine:#3A0C15;--acc:#3A0C15}
+.pg.partx img{filter:none!important}
+
+/* ── 6–7쪽 '2026, 아홉 장면' ── */
+.pg.yr .yr-head{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:62mm 1fr;gap:8mm;align-items:end}
+.pg.yr .yr-head .x-h{margin:0;font-size:30pt;line-height:1.08}
+.pg.yr .yr-dek{margin:0;padding-bottom:1mm;font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:7.6pt;line-height:1.6;color:#4a4642;word-break:keep-all}
+.pg.yr .yr-f{position:absolute;margin:0}
+.pg.yr .yr-ph{position:relative;overflow:hidden;background:#D6CFC3}
+.pg.yr .yr-ph img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+.pg.yr figcaption{display:grid;grid-template-columns:auto 1fr auto;gap:2.4mm;align-items:baseline;margin-top:2mm;padding-top:1.6mm;border-top:.2mm solid #141414}
+.pg.yr figcaption .d{font-family:var(--it);font-size:11pt;line-height:1;color:var(--wine)}
+.pg.yr figcaption b{font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:7.2pt;font-weight:700;line-height:1.35;letter-spacing:-.01em;word-break:keep-all}
+.pg.yr figcaption .p{font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:6.4pt;color:#6A665F}
+.pg.yr .yr-f.big figcaption .d{font-size:14pt}
+.pg.yr .yr-f.big figcaption b{font-size:8.4pt}
+
+/* ── 파트 표지 통일: 같은 밝기·같은 그늘·같은 글 위치 ── */
+.pg.partx .x-ph.x-bleed img{filter:brightness(.8) saturate(.92)!important}
+.pg.partx .shade{background:linear-gradient(180deg,rgba(18,5,8,.55) 0%,rgba(18,5,8,.05) 28%,rgba(18,5,8,.1) 48%,rgba(18,5,8,.88) 100%)!important}
+.pg.partx .bot{top:152mm;bottom:auto}
+
+/* ── v6: 분홍기 없는 검정 그늘 · 차례·판권 빈 공간 정리 ── */
+.pg.partx .x-ph.x-bleed img{filter:brightness(.84)!important}
+.pg.partx .shade{background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.05) 28%,rgba(0,0,0,.08) 48%,rgba(0,0,0,.82) 100%)!important}
+.pg.toc .tl{top:44mm}
+.pg.toc .tg{padding:3mm 0 3.4mm}
+.pg.toc li{padding:2.3mm 0}
+.pg.toc li .t{font-size:9.6pt}
+.pg.toc li .n{font-size:8pt}
+.pg.toc .tg .pn i{font-size:24pt}
+.pg.toc .tg .pn b{font-size:9pt}
+.pg.colo .colo-ty{position:absolute;left:0;top:0;font-family:var(--it);font-style:italic;font-size:34pt;line-height:1;color:var(--acc)}
+.pg.colo .colo-l{position:absolute;left:0;width:var(--col);top:134mm}
+.pg.colo .colo-r{position:absolute;right:0;width:var(--col);top:134mm}
+.pg.deptb .x-pull{margin-top:4mm}
+.pg .x-ph:has(img[src*="webtoon-1b"]){background:#2a211a}
+.pg.toc .tl{top:46mm;bottom:2mm;display:flex;flex-direction:column;justify-content:space-between}.pg.toc .tg{flex:none}
+/* v7 — 파트 표지: 분홍 기 없이 학교 버건디로. 사진은 원래 색 그대로 두고, 아래만 짙은 버건디로 빠르게 닫는다(옅은 분홍 띠가 생기지 않게) */
+.pg.partx{background:#2A0B12}
+.pg.partx .x-ph.x-bleed img{filter:brightness(.9)!important}
+.pg.partx .shade{background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 46%,rgba(42,11,18,.9) 60%,#2A0B12 74%,#2A0B12 100%)!important}
+/* v8 — 파트 표지: 흐린 그라데이션(블러처럼 보이던 띠) 제거. 사진은 위쪽에 또렷하게, 아래는 버건디 단색 면에 글 */
+.pg.partx .shade{display:none!important}
+.pg.partx .x-ph.x-bleed{top:0;left:0;right:0;bottom:auto!important;height:140mm!important}
+.pg.partx .x-ph.x-bleed img{filter:none!important}
+.pg.partx .x-ph.x-bleed::after{display:none}
+.pg.partx .top{display:none}
+.pg.partx .bot{top:150mm}
+/* v9 — 파트 표지: 버건디 면 없이 사진만 판 전체에. 그라데이션·흐림 없음, 글자는 얇은 그림자만으로 읽히게 */
+.pg.partx{background:#111}
+.pg.partx .x-ph.x-bleed{top:0!important;left:0!important;right:0!important;bottom:0!important;height:auto!important}
+.pg.partx .bot{top:auto;bottom:16mm}
+.pg.partx .no,.pg.partx .t,.pg.partx .e,.pg.partx li{text-shadow:0 .25mm .9mm rgba(0,0,0,.55),0 0 .2mm rgba(0,0,0,.4)}
+.pg.partx .no i{color:#E6D3A3}
+.pg.partx ul{border-top-color:rgba(255,255,255,.8)}
+.pg.partx li{border-bottom-color:rgba(255,255,255,.45);color:#fff;font-weight:600}
+.pg.partx li span{color:#fff}
+/* v9.1 — 사진 위 글은 종이색 라벨 상자에 (흐림·그라데이션·버건디 없이, 또렷하게) */
+.pg.partx .bot{left:0;right:auto;bottom:0;top:auto;width:122mm;box-sizing:border-box;background:#F1ECE2;color:#141414;padding:9mm 10mm 9mm var(--ml)}
+.pg.partx.r .bot{left:auto;right:0;padding:9mm var(--mr) 9mm 10mm}
+.pg.partx .no{font-size:84pt;color:#141414}
+.pg.partx .no,.pg.partx .t,.pg.partx .e,.pg.partx li{text-shadow:none}
+.pg.partx .no i{color:#8A6A2E}
+.pg.partx .t{color:#141414;font-size:24pt;margin-top:3mm}
+.pg.partx .e{color:#6A645B}
+.pg.partx ul{width:auto;border-top-color:#141414;margin-top:5mm}
+.pg.partx li{color:#141414;border-bottom-color:rgba(20,20,20,.25);font-weight:500}
+.pg.partx li span{color:#8A6A2E}
+/* v9.2 — 라벨 상자도 없이: 사진 위에 큰 번호와 제목만(목록은 차례·기사로 충분), 흰 글자 + 짧고 또렷한 그림자 */
+.pg.partx .bot,.pg.partx.r .bot{background:none;width:auto;padding:0;left:var(--ml);right:var(--mr);bottom:18mm;color:#fff}
+.pg.partx .no{font-size:110pt;color:#fff}
+.pg.partx .no i{color:#fff}
+.pg.partx .t{color:#fff;font-size:30pt}
+.pg.partx .e{color:#fff}
+.pg.partx ul{display:none}
+.pg.partx .no,.pg.partx .t,.pg.partx .e{text-shadow:0 .35mm .6mm rgba(0,0,0,.45)}
+.pg.partx .t{font-size:36pt;margin-top:2mm}.pg.partx .e{font-size:15pt}
+/* v9.3 — 파트 표지 글자 가독성: 글자 둘레에만 짙은 그림자를 겹쳐 또렷하게(사진 위 덮개는 여전히 없음) */
+.pg.partx .no,.pg.partx .t,.pg.partx .e{text-shadow:0 0 .5mm rgba(0,0,0,.75),0 .3mm 1.2mm rgba(0,0,0,.7),0 0 3mm rgba(0,0,0,.45)}
+.pg.partx .t{font-weight:800}
+.pg.partx .e{font-size:16pt}
+/* v9.4 — 파트 표지 글자: 가는 세리프 대신 굵은 고딕으로, 사진 위에서도 또렷하게 */
+.pg.partx .no{font-family:"Pretendard Variable","Pretendard",sans-serif;font-weight:900;font-size:92pt;letter-spacing:-.05em;line-height:.85}
+.pg.partx .no i{font-family:"Pretendard Variable","Pretendard",sans-serif;font-style:normal;font-weight:800;font-size:.32em;vertical-align:1.6em;margin-right:1.5mm}
+.pg.partx .t{font-family:"Pretendard Variable","Pretendard",sans-serif;font-weight:900;font-size:40pt;letter-spacing:-.04em;margin-top:3mm}
+.pg.partx .e{font-family:"Pretendard Variable","Pretendard",sans-serif;font-style:normal;font-weight:700;font-size:12pt;letter-spacing:.02em;margin-top:1.5mm}
+.pg.partx .no,.pg.partx .t,.pg.partx .e{text-shadow:0 0 .4mm rgba(0,0,0,.9),0 .4mm 1.4mm rgba(0,0,0,.75),0 0 4mm rgba(0,0,0,.5)}
+
+/* ── 13–14쪽 '2026 인덕 브리핑' ── */
+.pg.brief .br-head{position:absolute;left:0;right:0;top:0}
+.pg.brief .br-head .x-h{font-size:30pt;line-height:1.12;margin:3mm 0 0}
+.pg.brief .br-head .x-dek{margin-top:4mm;max-width:118mm}
+.pg.brief .br-list{position:absolute;left:0;right:0;top:66mm;bottom:0;display:flex;flex-direction:column;justify-content:space-between}
+.pg.brief .br-list.r{top:0;bottom:14mm}
+.pg.brief .bf{display:grid;grid-template-columns:46mm 1fr;gap:6mm;padding-top:4mm;border-top:.3mm solid #141414;flex:1}
+.pg.brief .bf+.bf{margin-top:5mm}
+.pg.brief .bf-n{font-family:"Pretendard Variable","Pretendard",sans-serif;font-weight:900;font-size:46pt;line-height:.9;letter-spacing:-.05em;color:#141414}
+.pg.brief .bf-n small{font-size:.36em;font-weight:800;letter-spacing:-.02em;margin-left:1mm}
+.pg.brief .bf-t h3{margin:0;font-family:"Noto Serif KR","Noto Serif CJK KR",serif;font-weight:700;font-size:12.5pt;line-height:1.35;letter-spacing:-.03em}
+.pg.brief .bf-t p{margin:2mm 0 0;font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:8.2pt;line-height:1.65;color:#2b2926;word-break:keep-all}
+.pg.brief .bf-t span{display:block;margin-top:2mm;font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:6.4pt;color:#7a746b}
+.pg.brief .br-src{position:absolute;left:0;right:0;bottom:0;margin:0;font-family:"Pretendard Variable","Pretendard",sans-serif;font-size:6.4pt;color:#7a746b;border-top:.2mm solid rgba(20,20,20,.3);padding-top:2mm}
